@@ -13,6 +13,9 @@ spec:
       labels:
         app: pixels-stream
         app.kubernetes.io/part-of: pixels
+      annotations:
+        prometheus.io/scrape: 'true'
+        prometheus.io/port: '9000'
     spec:
       enableServiceLinks: false
       containers:
@@ -22,6 +25,8 @@ spec:
           command: ["uvicorn", "pixels:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "10"]
           ports:
             - containerPort: 8000
+            - containerPort: 9000
+              name: metrics
           envFrom:
             - secretRef:
                 name: pixels-env

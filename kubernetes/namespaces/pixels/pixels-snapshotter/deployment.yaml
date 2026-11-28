@@ -15,6 +15,9 @@ spec:
       labels:
         app: pixels-snapshotter
         app.kubernetes.io/part-of: pixels
+      annotations:
+        prometheus.io/scrape: 'true'
+        prometheus.io/port: '9000'
     spec:
       enableServiceLinks: false
       containers:
@@ -22,6 +25,9 @@ spec:
           image: ghcr.io/python-discord/pixels:latest
           imagePullPolicy: Always
           command: ["python", "-m", "pixels.services", "snapshotter"]
+          ports:
+            - containerPort: 9000
+              name: metrics
           envFrom:
             - secretRef:
                 name: pixels-env

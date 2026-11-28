@@ -37,6 +37,12 @@ All of these run the same image, and the deploy workflow in
 
 The sandbox canvas needs Redis 7.4 or newer, for per-field expiry.
 
+## Metrics
+
+Each deployment serves Prometheus metrics on port 9000, set by `METRICS_PORT` in the config map. The
+pod annotations have the `kubernetes-pods-port-integers` job scrape it. No Service or route points
+at the port, so it is only reachable inside the cluster.
+
 ## First deployment
 
 Apply `../kafka` and then the manifests for each deployment. Add the new routes in
