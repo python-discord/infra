@@ -30,6 +30,8 @@ spec:
           env:
             - name: SERVE_STREAM
               value: 'true'
+            - name: SERVE_REPLAY
+              value: 'false'
           resources:
             requests:
               cpu: 25m
