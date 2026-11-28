@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pixels-stats
+  namespace: pixels
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pixels-stats
+  template:
+    metadata:
+      labels:
+        app: pixels-stats
+        app.kubernetes.io/part-of: pixels
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: pixels-stats
+          image: ghcr.io/python-discord/pixels:latest
+          imagePullPolicy: Always
+          command: ["uvicorn", "pixels.stats.app:app", "--host", "0.0.0.0", "--port", "8000"]
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: pixels-env
+            - configMapRef:
+                name: pixels-config-env
+          resources:
+            requests:
+              cpu: 25m
+              memory: 200Mi
+            limits:
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8000
+              httpHeaders:
+                - name: Host
+                  value: pixels.pythondiscord.com
+            failureThreshold: 15
+            periodSeconds: 2
+            timeoutSeconds: 5
+            initialDelaySeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+              httpHeaders:
+                - name: Host
+                  value: pixels.pythondiscord.com
+            periodSeconds: 30
+            timeoutSeconds: 5
+          securityContext:
+            readOnlyRootFilesystem: true
+      imagePullSecrets:
+        - name: ghcr-pull-secret
+      securityContext:
+        fsGroup: 2000
+        runAsUser: 1000
+        runAsNonRoot: true

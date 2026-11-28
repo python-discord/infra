@@ -32,6 +32,7 @@ All of these run the same image, and the deploy workflow in
 | `pixels-snapshotter`  | Saves canvas snapshots to Postgres. Must be a single replica.              |
 | `pixels-stream`       | Serves `/api/stream`.                                                      |
 | `pixels-replay`       | Serves `/api/replay`.                                                      |
+| `pixels-stats`        | Serves the public dashboard at `/stats/`, with no login.                   |
 | `pixels-webhook`      | Posts the canvas to `WEBHOOK_URL` as it changes. Must be a single replica. |
 
 The sandbox canvas needs Redis 7.4 or newer, for per-field expiry.
