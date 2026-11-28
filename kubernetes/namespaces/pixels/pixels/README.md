@@ -29,6 +29,7 @@ All of these run the same image, and the deploy workflow in
 | `pixels-engine`       | Turns commands into events. One replica leads and the other stands by.     |
 | `pixels-canvas-view`  | Keeps the canvas in Redis. Must be a single replica.                       |
 | `pixels-history-view` | Keeps pixel history in Postgres. Must be a single replica.                 |
+| `pixels-snapshotter`  | Saves canvas snapshots to Postgres. Must be a single replica.              |
 | `pixels-stream`       | Serves `/api/stream`.                                                      |
 | `pixels-replay`       | Serves `/api/replay`.                                                      |
 | `pixels-webhook`      | Posts the canvas to `WEBHOOK_URL` as it changes. Must be a single replica. |

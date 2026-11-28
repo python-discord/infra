@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pixels-snapshotter
+  namespace: pixels
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: pixels-snapshotter
+  template:
+    metadata:
+      labels:
+        app: pixels-snapshotter
+        app.kubernetes.io/part-of: pixels
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: pixels-snapshotter
+          image: ghcr.io/python-discord/pixels:latest
+          imagePullPolicy: Always
+          command: ["python", "-m", "pixels.services", "snapshotter"]
+          envFrom:
+            - secretRef:
+                name: pixels-env
+            - configMapRef:
+                name: pixels-config-env
+          resources:
+            requests:
+              cpu: 25m
+              memory: 200Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            readOnlyRootFilesystem: true
+      imagePullSecrets:
+        - name: ghcr-pull-secret
+      securityContext:
+        fsGroup: 2000
+        runAsUser: 1000
+        runAsNonRoot: true
