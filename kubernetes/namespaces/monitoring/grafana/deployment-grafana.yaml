@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: grafana
-          image: grafana/grafana:12.4
+          image: grafana/grafana:13.3.2
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
