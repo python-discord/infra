@@ -55,9 +55,17 @@ spec:
             - secretRef:
                 name: metabase-env
           env:
-            # Set JAVA_OPTS explicitly so the JVM loads the truststore
+            # Set JAVA_OPTS explicitly so the JVM loads the truststore. The heap is capped to leave
+            # room within the memory limit for the rest of the JVM
             - name: JAVA_OPTS
-              value: "-Djavax.net.ssl.trustStore=/custom-truststore/cacerts -Djavax.net.ssl.trustStorePassword=changeit"
+              value: "-Xmx1g -Djavax.net.ssl.trustStore=/custom-truststore/cacerts -Djavax.net.ssl.trustStorePassword=changeit"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 1536Mi
+            limits:
+              cpu: '2'
+              memory: 2Gi
           volumeMounts:
             - mountPath: /plugins
               name: mb-plugins-volume
