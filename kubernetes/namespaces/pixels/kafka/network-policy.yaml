@@ -1,0 +1,20 @@
+# Kafka has no authentication, so only the Pixels services may connect to it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kafka
+  namespace: pixels
+spec:
+  podSelector:
+    matchLabels:
+      app: kafka
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: pixels
+      ports:
+        - protocol: TCP
+          port: 9092

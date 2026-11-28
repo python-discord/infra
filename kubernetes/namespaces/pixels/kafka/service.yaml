@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka
+  namespace: pixels
+spec:
+  selector:
+    app: kafka
+  ports:
+    - name: clients
+      protocol: TCP
+      port: 9092
+      targetPort: clients

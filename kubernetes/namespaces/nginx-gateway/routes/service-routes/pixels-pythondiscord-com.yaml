@@ -24,6 +24,34 @@ spec:
           group: gateway.nginx.org
           kind: SnippetsFilter
           name: enforce-mtls
+    - matches:
+      - path:
+          type: PathPrefix
+          value: /api/stream
+      backendRefs:
+      - name: pixels-stream
+        namespace: pixels
+        port: 80
+      filters:
+      - type: ExtensionRef
+        extensionRef:
+          group: gateway.nginx.org
+          kind: SnippetsFilter
+          name: enforce-mtls
+    - matches:
+      - path:
+          type: PathPrefix
+          value: /api/replay
+      backendRefs:
+      - name: pixels-replay
+        namespace: pixels
+        port: 80
+      filters:
+      - type: ExtensionRef
+        extensionRef:
+          group: gateway.nginx.org
+          kind: SnippetsFilter
+          name: enforce-mtls
     - backendRefs:
       - name: pixels
         namespace: pixels

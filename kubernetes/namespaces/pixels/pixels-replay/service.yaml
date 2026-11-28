@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pixels-replay
+  namespace: pixels
+spec:
+  selector:
+    app: pixels-replay
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000

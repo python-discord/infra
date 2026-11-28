@@ -16,3 +16,34 @@ It requires a `pixels-env` secret with the following entries:
 | REDIS_URL     | Redis storage URL                                                                                       |
 | SENTRY_DSN    | The Sentry DSN to send sentry events to                                                                 |
 | WEBHOOK_URL   | The webhook to periodically post the canvas state to                                                    |
+
+## Services
+
+All of these run the same image, and the deploy workflow in
+[pixels-v2](https://github.com/python-discord/pixels-v2) updates them together. They share the
+`pixels-env` secret and the `pixels-config-env` config map. Kafka itself is in [`../kafka`](../kafka).
+
+| Deployment            | Role                                                                      |
+|-----------------------|---------------------------------------------------------------------------|
+| `pixels`              | The public API. Applies database migrations on startup.                    |
+| `pixels-engine`       | Turns commands into events. One replica leads and the other stands by.     |
+| `pixels-canvas-view`  | Keeps the canvas in Redis. Must be a single replica.                       |
+| `pixels-history-view` | Keeps pixel history in Postgres. Must be a single replica.                 |
+| `pixels-stream`       | Serves `/api/stream`.                                                      |
+| `pixels-replay`       | Serves `/api/replay`.                                                      |
+| `pixels-webhook`      | Posts the canvas to `WEBHOOK_URL` as it changes. Must be a single replica. |
+
+The sandbox canvas needs Redis 7.4 or newer, for per-field expiry.
+
+## First deployment
+
+Apply `../kafka` and then the manifests for each deployment. Add the new routes in
+`nginx-gateway/routes/service-routes/pixels-pythondiscord-com.yaml`. The database migration deletes
+existing canvas data, which is only acceptable before release.
+
+The cron jobs have been replaced. Remove them from the cluster:
+
+```sh
+kubectl -n pixels delete cronjob pixels-expire-sandboxes pixels-webhook-refresh
+kubectl -n pixels delete serviceaccount pixels-cron
+```

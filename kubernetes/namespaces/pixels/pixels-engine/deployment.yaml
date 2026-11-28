@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pixels-engine
+  namespace: pixels
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pixels-engine
+  template:
+    metadata:
+      labels:
+        app: pixels-engine
+        app.kubernetes.io/part-of: pixels
+    spec:
+      enableServiceLinks: false
+      initContainers:
+        - name: setup-topics
+          image: ghcr.io/python-discord/pixels:latest
+          imagePullPolicy: Always
+          command: ["python", "-m", "pixels.services", "setup-topics"]
+          envFrom:
+            - secretRef:
+                name: pixels-env
+            - configMapRef:
+                name: pixels-config-env
+          securityContext:
+            readOnlyRootFilesystem: true
+      containers:
+        - name: pixels-engine
+          image: ghcr.io/python-discord/pixels:latest
+          imagePullPolicy: Always
+          command: ["python", "-m", "pixels.services", "engine"]
+          envFrom:
+            - secretRef:
+                name: pixels-env
+            - configMapRef:
+                name: pixels-config-env
+          resources:
+            requests:
+              cpu: 25m
+              memory: 200Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            readOnlyRootFilesystem: true
+      imagePullSecrets:
+        - name: ghcr-pull-secret
+      securityContext:
+        fsGroup: 2000
+        runAsUser: 1000
+        runAsNonRoot: true

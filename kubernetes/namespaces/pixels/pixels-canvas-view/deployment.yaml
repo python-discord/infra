@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pixels-canvas-view
+  namespace: pixels
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: pixels-canvas-view
+  template:
+    metadata:
+      labels:
+        app: pixels-canvas-view
+        app.kubernetes.io/part-of: pixels
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: pixels-canvas-view
+          image: ghcr.io/python-discord/pixels:latest
+          imagePullPolicy: Always
+          command: ["python", "-m", "pixels.services", "canvas-view"]
+          envFrom:
+            - secretRef:
+                name: pixels-env
+            - configMapRef:
+                name: pixels-config-env
+          resources:
+            requests:
+              cpu: 25m
+              memory: 100Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            readOnlyRootFilesystem: true
+      imagePullSecrets:
+        - name: ghcr-pull-secret
+      securityContext:
+        fsGroup: 2000
+        runAsUser: 1000
+        runAsNonRoot: true

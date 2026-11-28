@@ -12,7 +12,9 @@ spec:
     metadata:
       labels:
         app: pixels
+        app.kubernetes.io/part-of: pixels
     spec:
+      enableServiceLinks: false
       containers:
         - name: pixels
           image: ghcr.io/python-discord/pixels:latest
@@ -24,6 +26,12 @@ spec:
                 name: pixels-env
             - configMapRef:
                 name: pixels-config-env
+          env:
+            # Served by the pixels-stream and pixels-replay deployments
+            - name: SERVE_STREAM
+              value: 'false'
+            - name: SERVE_REPLAY
+              value: 'false'
           startupProbe:
             httpGet:
               path: /health
