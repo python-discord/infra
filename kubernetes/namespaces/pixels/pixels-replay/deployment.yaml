@@ -63,6 +63,21 @@ spec:
                   value: pixels.pythondiscord.com
             periodSeconds: 30
             timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+              httpHeaders:
+                - name: Host
+                  value: pixels.pythondiscord.com
+            periodSeconds: 2
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # Gives the gateway time to stop sending requests here before the server stops accepting them
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
           securityContext:
             readOnlyRootFilesystem: true
       imagePullSecrets:

@@ -27,13 +27,20 @@ All of these run the same image, and the deploy workflow in
 |-----------------------|---------------------------------------------------------------------------|
 | `pixels`              | The public API. Applies database migrations on startup.                    |
 | `pixels-engine`       | Turns commands into events. One replica leads and the other stands by.     |
-| `pixels-canvas-view`  | Keeps the canvas in Redis. Must be a single replica.                       |
+| `pixels-canvas-view`  | Keeps the canvas in Redis. A replacement runs beside it until caught up.   |
 | `pixels-history-view` | Keeps pixel history in Postgres. Must be a single replica.                 |
 | `pixels-snapshotter`  | Saves canvas snapshots to Postgres. Must be a single replica.              |
 | `pixels-stream`       | Serves `/api/stream`.                                                      |
 | `pixels-replay`       | Serves `/api/replay`.                                                      |
 | `pixels-stats`        | Serves the public dashboard at `/stats/`, with no login.                   |
 | `pixels-webhook`      | Posts the canvas to `WEBHOOK_URL` as it changes. Must be a single replica. |
+
+## Deployments
+
+A replacement pod must report ready before the old one is stopped. The engine is ready once it
+leads or stands by, the canvas view once it has caught up, and the stream, replay and stats services
+once they have loaded their data. Web pods wait 5 seconds before stopping, so that the gateway has
+stopped sending them requests.
 
 The sandbox canvas needs Redis 7.4 or newer, for per-field expiry.
 

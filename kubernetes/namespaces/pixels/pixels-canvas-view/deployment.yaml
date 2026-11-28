@@ -6,7 +6,11 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      # A replacement must be ready before an old pod is stopped
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
       app: pixels-canvas-view
@@ -26,8 +30,13 @@ spec:
           imagePullPolicy: Always
           command: ["python", "-m", "pixels.services", "canvas-view"]
           ports:
+            - containerPort: 8000
+              name: ready
             - containerPort: 9000
               name: metrics
+          env:
+            - name: READINESS_PORT
+              value: '8000'
           envFrom:
             - secretRef:
                 name: pixels-env
@@ -39,6 +48,13 @@ spec:
               memory: 100Mi
             limits:
               memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            periodSeconds: 2
+            timeoutSeconds: 5
+            failureThreshold: 3
           securityContext:
             readOnlyRootFilesystem: true
       imagePullSecrets:

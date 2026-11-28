@@ -5,6 +5,14 @@ metadata:
   namespace: pixels
 spec:
   replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # A replacement must be ready before an old pod is stopped
+      maxSurge: 1
+      maxUnavailable: 0
+  # Lets each new engine settle into the consumer group before the next is replaced
+  minReadySeconds: 10
   selector:
     matchLabels:
       app: pixels-engine
@@ -36,8 +44,13 @@ spec:
           imagePullPolicy: Always
           command: ["python", "-m", "pixels.services", "engine"]
           ports:
+            - containerPort: 8000
+              name: ready
             - containerPort: 9000
               name: metrics
+          env:
+            - name: READINESS_PORT
+              value: '8000'
           envFrom:
             - secretRef:
                 name: pixels-env
@@ -49,6 +62,13 @@ spec:
               memory: 200Mi
             limits:
               memory: 1Gi
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            periodSeconds: 2
+            timeoutSeconds: 5
+            failureThreshold: 3
           securityContext:
             readOnlyRootFilesystem: true
       imagePullSecrets:
