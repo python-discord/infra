@@ -1,0 +1,6 @@
+---
+- name: Update APT cache for Tailscale
+  ansible.builtin.apt:
+    update_cache: true
+  tags:
+    - role::tailscale
