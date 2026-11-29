@@ -13,3 +13,5 @@ data:
   METRICS_PORT: '9000'
   MOD_ROLE: '267630620367257601'
   PRODUCTION: 'true'
+  # Every public route requires Cloudflare's client certificate, so its headers can be believed
+  TRUST_EDGE_HEADERS: 'true'

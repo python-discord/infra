@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pixels-antispam
+  namespace: pixels
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: pixels-antispam
+  template:
+    metadata:
+      labels:
+        app: pixels-antispam
+        app.kubernetes.io/part-of: pixels
+      annotations:
+        prometheus.io/scrape: 'true'
+        prometheus.io/port: '9000'
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: pixels-antispam
+          image: ghcr.io/python-discord/pixels:latest
+          imagePullPolicy: Always
+          command: ["python", "-m", "pixels.services", "antispam"]
+          ports:
+            - containerPort: 9000
+              name: metrics
+          envFrom:
+            - secretRef:
+                name: pixels-env
+            - configMapRef:
+                name: pixels-config-env
+          resources:
+            requests:
+              cpu: 25m
+              memory: 150Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            readOnlyRootFilesystem: true
+      imagePullSecrets:
+        - name: ghcr-pull-secret
+      securityContext:
+        fsGroup: 2000
+        runAsUser: 1000
+        runAsNonRoot: true

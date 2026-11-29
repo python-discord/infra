@@ -34,6 +34,7 @@ All of these run the same image, and the deploy workflow in
 | `pixels-replay`       | Serves `/api/replay`.                                                      |
 | `pixels-stats`        | Serves the public dashboard at `/stats/`, with no login.                   |
 | `pixels-webhook`      | Posts the canvas to `WEBHOOK_URL` as it changes. Must be a single replica. |
+| `pixels-antispam`     | Looks through API traffic for linked users. Must be a single replica.     |
 
 ## Deployments
 
@@ -43,6 +44,42 @@ once they have loaded their data. Web pods wait 5 seconds before stopping, so th
 stopped sending them requests.
 
 The sandbox canvas needs Redis 7.4 or newer, for per-field expiry.
+
+## Request log and anti-spam
+
+The API writes every request to the `api.requests` topic, including the client's address, and
+`pixels-antispam` reads it. Moderators see what it finds in the mod-site. The topic keeps at most 23
+hours or 2GiB of requests, and detections are deleted 24 hours after they begin.
+
+`TRUST_EDGE_HEADERS` makes the API take the client's address from `CF-Connecting-IP`. Keep it set
+only while every route to Pixels uses the `enforce-mtls` filter. Without it, every client appears to
+be the gateway, and all users would be reported as sharing an address.
+
+### TLS fingerprints
+
+Cloudflare ends the client's TLS connection, so NGINX never sees it and can not fingerprint it.
+Cloudflare has to pass the details on. In the `pythondiscord.com` zone, create a request header
+transform rule for `http.host eq "pixels.pythondiscord.com"` which *sets* these headers dynamically:
+
+| Header                           | Value                                   |
+|----------------------------------|-----------------------------------------|
+| `x-pixels-tls-version`           | `cf.tls_version`                        |
+| `x-pixels-tls-cipher`            | `cf.tls_cipher`                         |
+| `x-pixels-tls-ciphers-sha1`      | `cf.tls_client_ciphers_sha1`            |
+| `x-pixels-tls-extensions-sha1`   | `cf.tls_client_extensions_sha1`         |
+| `x-pixels-tls-hello-length`      | `to_string(cf.tls_client_hello_length)` |
+| `x-pixels-http-version`          | `http.request.version`                  |
+| `x-pixels-tls-client-random`     | `cf.tls_client_random`                  |
+| `x-pixels-asn`                   | `to_string(ip.src.asnum)`               |
+
+JA3 and JA4 need Enterprise with Bot Management. With it, also set `x-pixels-ja3` to
+`cf.bot_management.ja3_hash` and `x-pixels-ja4` to `cf.bot_management.ja4`.
+
+The client random matters most: it differs for every TLS connection, so two users who share it were
+sent by one program. The ASN catches a client which moves between addresses at one provider.
+
+Everything works without this rule, but those two links are then never found, and identical clients
+are recognised by their HTTP headers alone. Until the rule exists, a client could also send these headers itself.
 
 ## Metrics
 
