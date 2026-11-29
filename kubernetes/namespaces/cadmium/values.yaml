@@ -1,0 +1,12 @@
+agent:
+  dryRun: false
+
+discord:
+  existingSecret: discord-webhook
+
+image:
+  tag: 331c3b0
+
+resources:
+  requests:
+    memory: 256Mi

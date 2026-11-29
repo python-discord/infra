@@ -22,3 +22,5 @@ data:
 
   # Plugins
   GF_PLUGINS_PREINSTALL: "grafana-lokiexplore-app"
+  # Unused data sources, each of which would otherwise run its own process
+  GF_PLUGINS_DISABLE_PLUGINS: "elasticsearch,influxdb,mssql,mysql,opentsdb,zipkin"

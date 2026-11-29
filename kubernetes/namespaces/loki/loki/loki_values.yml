@@ -5,9 +5,9 @@ loki:
   # Disable authentication, we are in-cluster
   auth_enabled: false
 
-  # Set replication to 3 replicas
+  # Write every stream to both replicas
   commonConfig:
-    replication_factor: 3
+    replication_factor: 2
 
   # We have one schemaConfig, storing data in TSDB format in S3
   schemaConfig:
@@ -63,9 +63,6 @@ loki:
     - selector: '{namespace="loki", app_container="/loki"}'
       priority: 2
       period: 1d
-    - selector: '{namespace="loki", app_container="/loki-canary"}'
-      priority: 3
-      period: 1d
     - selector: '{app_container="/nginx", namespace="nginx-gateway"}'
       priority: 4
       period: 180d
@@ -119,8 +116,8 @@ sidecar:
     folder: /rules/fake
 
 singleBinary:
-  # Set replicas to 3 again
-  replicas: 3
+  # Both replicas must be healthy to accept writes, clients retry during restarts
+  replicas: 2
   # Reserves what each replica typically uses, including its in-memory /var/loki
   resources:
     requests:
@@ -156,9 +153,11 @@ singleBinary:
     prometheus.io/scrape: "true"
     prometheus.io/port: "http-metrics"
 
-# Reduce the memory on the memcached cluster (defaults to 8GB)
+# Reduce the memory on the memcached caches (chunks defaults to 8GB)
 chunksCache:
-  allocatedMemory: 1024
+  allocatedMemory: 256
+resultsCache:
+  allocatedMemory: 128
 
 # Scale the scalable replicas to 0 since we deploy single binary
 read:
@@ -168,8 +167,8 @@ write:
 backend:
   replicas: 0
 
-# Enable Prometheus scraping of the Loki Canaries
+# No canaries, which also means disabling the Helm test that relies on them
 lokiCanary:
-  annotations:
-    prometheus.io/scrape: "true"
-    prometheus.io/port: "http-metrics"
+  enabled: false
+test:
+  enabled: false
