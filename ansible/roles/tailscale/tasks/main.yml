@@ -8,39 +8,37 @@
   tags:
     - role::tailscale
 
-- name: Ensure keys directory exists (Debian)
-  file:
-    path: /usr/share/keyrings
-    state: directory
-    owner: root
-    group: root
-    mode: "0755"
-  when: ansible_facts["distribution"] == "Debian"
-  tags:
-    - role::tailscale
-
-- name: Download Tailscale GPG key (Debian)
-  ansible.builtin.get_url:
-    url: "{{ tailscale_gpg_key_url }}"
-    dest: /usr/share/keyrings/tailscale-archive-keyring.gpg
-    mode: "0644"
-  when: ansible_facts["distribution"] == "Debian"
-  tags:
-    - role::tailscale
-
 - name: Add Tailscale APT repository (Debian)
-  ansible.builtin.get_url:
-    url: "{{ tailscale_apt_repo }}"
-    dest: /etc/apt/sources.list.d/tailscale.list
-    mode: "0644"
   when: ansible_facts["distribution"] == "Debian"
   tags:
     - role::tailscale
+  block:
+    - name: Ensure keys directory exists (Debian)
+      ansible.builtin.file:
+        path: /usr/share/keyrings
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
 
-- name: Update APT cache (Debian)
-  ansible.builtin.apt:
-    update_cache: yes
-  when: ansible_facts["distribution"] == "Debian"
+    - name: Download Tailscale GPG key (Debian)
+      ansible.builtin.get_url:
+        url: "{{ tailscale_gpg_key_url }}"
+        dest: /usr/share/keyrings/tailscale-archive-keyring.gpg
+        mode: "0644"
+      notify:
+        - Update APT cache for Tailscale
+
+    - name: Download Tailscale APT source list (Debian)
+      ansible.builtin.get_url:
+        url: "{{ tailscale_apt_repo }}"
+        dest: /etc/apt/sources.list.d/tailscale.list
+        mode: "0644"
+      notify:
+        - Update APT cache for Tailscale
+
+- name: Update APT cache before installing Tailscale
+  ansible.builtin.meta: flush_handlers
   tags:
     - role::tailscale
 
@@ -54,7 +52,7 @@
 - name: Ensure Tailscale is enabled and started
   ansible.builtin.systemd:
     name: tailscaled
-    enabled: yes
+    enabled: true
     state: started
   tags:
     - role::tailscale
@@ -95,16 +93,10 @@
   tags:
     - role::tailscale
 
+# The "services" key is absent when this host does not serve any services
 - name: Parse Tailscale services
   ansible.builtin.set_fact:
-    tailscale_hosted_services: "{{ tailscale_services_status.stdout | from_json | json_query('services') }}"
-  tags:
-    - role::tailscale
-
-- name: Set tailscale_hosted_services to empty list if not defined
-  ansible.builtin.set_fact:
-    tailscale_hosted_services: []
-  when: not tailscale_hosted_services
+    tailscale_hosted_services: "{{ (tailscale_services_status.stdout | from_json).services | default({}) }}"
   tags:
     - role::tailscale
 
@@ -113,5 +105,7 @@
     tailscale serve --yes --service svc:{{ item.ts_service_name }} --{{ item.proto }} {{ item.listen_port }} {{ item.proxy_dest }}
   loop: "{{ tailscale_services }}"
   when: "'svc:' + item.ts_service_name not in tailscale_hosted_services and item.host == inventory_hostname"
+  register: tailscale_serve_result
+  changed_when: "'started and running in the background' in tailscale_serve_result.stdout"
   tags:
     - role::tailscale
