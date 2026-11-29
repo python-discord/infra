@@ -25,7 +25,7 @@ All of these run the same image, and the deploy workflow in
 
 | Deployment            | Role                                                                      |
 |-----------------------|---------------------------------------------------------------------------|
-| `pixels`              | The public API. Applies database migrations on startup.                    |
+| `pixels`              | The public API. Three replicas, which apply migrations one at a time.      |
 | `pixels-engine`       | Turns commands into events. One replica leads and the other stands by.     |
 | `pixels-canvas-view`  | Keeps the canvas in Redis. A replacement runs beside it until caught up.   |
 | `pixels-history-view` | Keeps pixel history in Postgres. Must be a single replica.                 |
