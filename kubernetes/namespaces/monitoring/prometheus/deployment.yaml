@@ -33,6 +33,9 @@ spec:
           "--storage.tsdb.retention.time", "100d"
         ]
         name: prometheus
+        resources:
+          requests:
+            memory: 1Gi
         ports:
         - name: prometheus
           containerPort: 9090

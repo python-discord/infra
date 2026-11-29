@@ -23,6 +23,9 @@ spec:
         - name: metricity
           image: ghcr.io/python-discord/metricity:latest
           imagePullPolicy: "Always"
+          resources:
+            requests:
+              memory: 600Mi
           envFrom:
             - secretRef:
                 name: metricity-env

@@ -121,6 +121,10 @@ sidecar:
 singleBinary:
   # Set replicas to 3 again
   replicas: 3
+  # Reserves what each replica typically uses, including its in-memory /var/loki
+  resources:
+    requests:
+      memory: 1Gi
   # Inject Linode Object Storage credentials from secret
   extraEnvFrom:
     - secretRef:

@@ -25,6 +25,9 @@ spec:
                 name: keycloak-secret-env
             - configMapRef:
                 name: keycloak-config-env
+          resources:
+            requests:
+              memory: 768Mi
           ports:
             - name: http
               containerPort: 8080
