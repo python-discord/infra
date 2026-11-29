@@ -27,10 +27,11 @@ spec:
           imagePullPolicy: Always
           resources:
             requests:
-              cpu: 50m
+              cpu: 200m
               memory: 100Mi
             limits:
-              cpu: 100m
+              # Redis does most of its work on one core, so there is little use in allowing more
+              cpu: '1'
               memory: 150Mi
           ports:
             - containerPort: 6379
