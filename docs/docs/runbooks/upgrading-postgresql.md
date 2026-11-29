@@ -10,14 +10,14 @@ Cloudflare worker.
 
 ## Step 2 - Scale down all services that use PostgreSQL
 
-Notably site, metricity, bitwarden and the like should be scaled down.
+Notably site, mercury, bitwarden and the like should be scaled down.
 
 Services that are read only such as Grafana (but NOT Metabase, Metabase uses
 PostgreSQL for internal storage) do not need to be scaled down, as they do not
 update the database in any way.
 
 ```sh
-$ kubectl scale deploy --replicas 0 site metricity metabase bitwarden ...
+$ kubectl scale deploy --replicas 0 site mercury metabase bitwarden ...
 ```
 
 ## Step 3 - Take a database dump and gzip
@@ -121,7 +121,7 @@ Ensure that all logs are successful, you may get duplicate errors for the
 Restart the database server
 
 ```sh
-$ kubectl scale deploy --replicas 1 metricity bitwarden metabase
+$ kubectl scale deploy --replicas 1 mercury bitwarden metabase
 ```
 
 ## Step 17 - Validate all services interact correctly
