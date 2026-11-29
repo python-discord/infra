@@ -4,7 +4,7 @@ groups:
 
   # Alert for any instance that is unreachable for >5 minutes.
   - alert: prometheus/instance-down
-    expr: up == 0
+    expr: up{cluster="lke"} == 0
     for: 5m
     labels:
       severity: critical
@@ -13,6 +13,18 @@ groups:
     annotations:
       summary: "Instance {{ $labels.instance }} down"
       description: "{{ $labels.instance }} of job {{ $labels.job }} has been down for more than 5 minutes."
+
+  # Samples from the cluster are remote written to us, so if that stops, the
+  # series disappear and `up == 0` can never fire.
+  - alert: prometheus/cluster-metrics-absent
+    expr: absent(up{cluster="lke"})
+    for: 5m
+    labels:
+      severity: critical
+      service: prometheus
+    annotations:
+      summary: "No metrics received from the Kubernetes cluster"
+      description: "lovelace has not received any scrape results from the cluster Prometheus agent for at least 5 minutes."
 
   - alert: prometheus/config-failed
     expr: prometheus_config_last_reload_successful == 0

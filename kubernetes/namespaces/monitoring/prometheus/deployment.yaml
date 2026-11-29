@@ -22,15 +22,10 @@ spec:
       - image: prom/prometheus:latest
         imagePullPolicy: Always
         args: [
-          "--storage.tsdb.path", "/opt/prometheus/data",
+          "--agent",
+          "--storage.agent.path", "/opt/prometheus/data",
           "--config.file", "/etc/prometheus/prometheus.yaml",
-          "--web.external-url", "https://prometheus.pydis.wtf",
-          "--web.enable-lifecycle",
-          "--web.enable-admin-api",
-          "--web.page-title", "Python Discord Prometheus",
-          "--web.enable-remote-write-receiver",
-          "--storage.tsdb.retention.size", "28GB",
-          "--storage.tsdb.retention.time", "100d"
+          "--web.enable-lifecycle"
         ]
         name: prometheus
         resources:
@@ -46,8 +41,6 @@ spec:
           mountPath: /opt/prometheus/data
         - name: prometheus-config
           mountPath: /etc/prometheus
-        - name: prometheus-alerts
-          mountPath: /opt/pydis/prometheus/alerts.d
       - image: ghcr.io/owl-corp/inotify-base:latest
         imagePullPolicy: Always
         name: prometheus-reloader
@@ -56,8 +49,6 @@ spec:
         volumeMounts:
         - name: prometheus-config
           mountPath: /opt/monitor/prom-config
-        - name: prometheus-alerts
-          mountPath: /opt/monitor/prom-alerts
         - name: reloader-hook
           mountPath: /opt/pydis
         - name: reloader-tmpfs
@@ -81,14 +72,12 @@ spec:
         runAsNonRoot: true
       volumes:
         - name: prometheus-data
-          persistentVolumeClaim:
-            claimName: prometheus-storage
+          # Only holds the agent's write-ahead log
+          emptyDir:
+            sizeLimit: 5Gi
         - name: prometheus-config
           configMap:
             name: prometheus-config
-        - name: prometheus-alerts
-          configMap:
-            name: prometheus-alert-rules
         - name: reloader-hook
           configMap:
             name: prometheus-reloader-script

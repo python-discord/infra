@@ -1,10 +1,6 @@
-.PHONY: alerts alertmanager
+.PHONY: alertmanager
 
-all: alerts alertmanager
-
-# Upload the alerting rules to the Kubernetes cluster
-alerts:
-	kubectl create configmap -n monitoring prometheus-alert-rules --from-file=alerts.d/ -o yaml --dry-run=client | kubectl apply -f -
+all: alertmanager
 
 # Upload the alertmanager configuration to the Kubernetes cluster
 alertmanager:

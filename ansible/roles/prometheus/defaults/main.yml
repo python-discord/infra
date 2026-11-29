@@ -1,5 +1,5 @@
 ---
-prometheus_version: "2.52.0"
+prometheus_version: "3.16.0"
 prometheus_release_name: prometheus-{{ prometheus_version }}.linux-amd64
 prometheus_release_url: https://github.com/prometheus/prometheus/releases/download/v{{ prometheus_version }}/{{ prometheus_release_name }}.tar.gz
 prometheus_release_sha256sum_url: https://github.com/prometheus/prometheus/releases/download/v{{ prometheus_version }}/sha256sums.txt

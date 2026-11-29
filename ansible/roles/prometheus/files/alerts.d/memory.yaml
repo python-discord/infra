@@ -3,7 +3,7 @@ groups:
   rules:
 
   - alert: node/high-memory-usage
-    expr: node_memory_Active_bytes / node_memory_MemTotal_bytes > 0.8
+    expr: node_memory_Active_bytes{cluster="lke"} / node_memory_MemTotal_bytes{cluster="lke"} > 0.8
     for: 30s
     labels:
       severity: warning

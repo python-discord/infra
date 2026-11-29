@@ -8,18 +8,13 @@ data:
     # Global config
     global:
       scrape_interval: 15s
+      external_labels:
+        cluster: lke
 
-    rule_files:
-      - /opt/pydis/prometheus/alerts.d/*.yaml
-
-    alerting:
-      alertmanagers:
-        - scheme: http
-          dns_sd_configs:
-          - names:
-            - alertmanager-sd.monitoring.svc.cluster.local
-            type: A
-            port: 9093
+    # Forward samples to Prometheus on lovelace, over Tailscale. This instance
+    # runs in agent mode: lovelace stores the data and evaluates alert rules.
+    remote_write:
+      - url: http://prometheus.tailscale.svc.cluster.local:9090/api/v1/write
 
     # Scrape configs for running Prometheus on a Kubernetes cluster.
     # This uses separate scrape configs for cluster components (i.e. API server, node)

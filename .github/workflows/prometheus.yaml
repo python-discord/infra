@@ -1,4 +1,4 @@
-name: Prometheus alert deployment
+name: Alertmanager config deployment
 
 on:
   push:
@@ -27,6 +27,6 @@ jobs:
           method: kubeconfig
           kubeconfig: ${{ secrets.KUBECONFIG }}
 
-      - name: Deploy alerts
+      - name: Deploy Alertmanager config
         run: |
           cd kubernetes/namespaces/monitoring/alerts && make

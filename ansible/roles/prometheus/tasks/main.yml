@@ -81,6 +81,30 @@
   notify:
     - Reload the prometheus service
 
+- name: Create Prometheus alert rules directory
+  ansible.builtin.file:
+    path: /etc/prometheus/alerts.d
+    state: directory
+    owner: root
+    group: prometheus
+    mode: "0750"
+  tags:
+    - role::prometheus
+
+- name: Deploy Prometheus alert rule files
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/prometheus/alerts.d/{{ item | basename }}"
+    owner: prometheus
+    group: prometheus
+    mode: "0400"
+    validate: "{{ prometheus_installation_directory }}/{{ prometheus_release_name }}/promtool check rules %s"
+  with_fileglob: "alerts.d/*.yaml"
+  tags:
+    - role::prometheus
+  notify:
+    - Reload the prometheus service
+
 - name: Create service override directory
   ansible.builtin.file:
     path: /etc/systemd/system/prometheus.service.d

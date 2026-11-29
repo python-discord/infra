@@ -3,6 +3,9 @@ prometheus_cmdline_options: >-
   --config.file=/etc/prometheus/prometheus.yml
   --web.page-title='Python Discord Helper Monitoring And Supervision Service'
   --storage.tsdb.path='/var/lib/prometheus/metrics2/'
+  --web.enable-remote-write-receiver
+  --storage.tsdb.retention.time=60d
+  --storage.tsdb.retention.size=150GB
 
 prometheus_configuration: |
   #jinja2: trim_blocks:False
@@ -22,6 +25,7 @@ prometheus_configuration: |
 
   rule_files:
     - rules.yml
+    - alerts.d/*.yaml
     # - "first_rules.yml"
     # - "second_rules.yml"
 
@@ -105,6 +109,7 @@ prometheus_configuration: |
         - source_labels: [__param_target]
           target_label: instance
         - target_label: __address__
+          replacement: localhost:9115
 
 prometheus_rules: |
   {% raw %}
@@ -112,7 +117,7 @@ prometheus_rules: |
     - name: node
       rules:
         - alert: node/systemd-unit-failed
-          expr: node_systemd_unit_state{state="failed", name!="openipmi.service", name!="nvmf-autoconnect.service"} != 0
+          expr: node_systemd_unit_state{cluster="", state="failed", name!="openipmi.service", name!="nvmf-autoconnect.service"} != 0
           for: 15m
           labels:
             severity: warning
@@ -124,7 +129,7 @@ prometheus_rules: |
     - name: postgres
       rules:
       - alert: postgres/up
-        expr: pg_up == 0
+        expr: pg_up{cluster=""} == 0
         for: 0m
         labels:
           severity: critical
@@ -134,7 +139,7 @@ prometheus_rules: |
           description: "Postgres Exporter cannot connect to PostgreSQL."
 
       - alert: postgres/connection-limit
-        expr: (sum(pg_stat_activity_count) by (instance)) / on (instance) pg_settings_max_connections * 100 > 80
+        expr: (sum(pg_stat_activity_count{cluster=""}) by (instance)) / on (instance) pg_settings_max_connections{cluster=""} * 100 > 80
         for: 1m
         labels:
           severity: major
@@ -145,7 +150,7 @@ prometheus_rules: |
           description: "PostgreSQL instance is near the maximum connection limit, currently {{ $value }} connections"
 
       - alert: postgres/deadlocked-table
-        expr: increase(pg_stat_database_deadlocks{datname!~"template.*|postgres"}[1m]) > 3
+        expr: increase(pg_stat_database_deadlocks{cluster="", datname!~"template.*|postgres"}[1m]) > 3
         for: 1m
         labels:
           severity: major

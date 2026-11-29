@@ -10,3 +10,8 @@ tailscale_services:
     proto: "tcp"
     listen_port: 5432
     proxy_dest: "127.0.0.1:5432"
+  - host: lovelace
+    ts_service_name: "prometheus"
+    proto: "tcp"
+    listen_port: 9090
+    proxy_dest: "127.0.0.1:9090"
