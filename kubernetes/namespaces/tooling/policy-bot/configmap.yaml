@@ -55,3 +55,4 @@ data:
       status_check_context: "Review requirements"
       # Expand users
       expand_required_reviewers: true
+      post_insecure_status_checks: true
