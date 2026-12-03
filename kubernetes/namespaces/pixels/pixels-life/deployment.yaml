@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pixels-life
+  namespace: pixels
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: pixels-life
+  template:
+    metadata:
+      labels:
+        app: pixels-life
+        app.kubernetes.io/part-of: pixels
+      annotations:
+        prometheus.io/scrape: 'true'
+        prometheus.io/port: '9000'
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: pixels-life
+          image: ghcr.io/python-discord/pixels:latest
+          imagePullPolicy: Always
+          command: ["python", "-m", "pixels.services", "life"]
+          ports:
+            - containerPort: 9000
+              name: metrics
+          envFrom:
+            - secretRef:
+                name: pixels-env
+            - configMapRef:
+                name: pixels-config-env
+          resources:
+            requests:
+              cpu: 10m
+              memory: 100Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            readOnlyRootFilesystem: true
+      imagePullSecrets:
+        - name: ghcr-pull-secret
+      securityContext:
+        fsGroup: 2000
+        runAsUser: 1000
+        runAsNonRoot: true

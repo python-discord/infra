@@ -36,6 +36,7 @@ All of these run the same image, and the deploy workflow in
 | `pixels-stats`        | Serves the public dashboard at `/stats/`, with no login.                   |
 | `pixels-webhook`      | Posts the canvas to `WEBHOOK_URL` as it changes. Must be a single replica. |
 | `pixels-antispam`     | Looks through API traffic for linked users. Must be a single replica.     |
+| `pixels-life`         | Steps the Game of Life zone while moderators turn the `LIFE` feature on.   |
 
 ## Deployments
 
