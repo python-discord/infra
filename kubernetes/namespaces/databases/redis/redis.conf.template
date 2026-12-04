@@ -1,6 +1,9 @@
 # Store all commands used and replay on server startup
 appendonly yes
 
+# Turn off RDB snapshots. The append-only file already persists every write.
+save ""
+
 # Set password
 requirepass <INSERT PASS>
 

@@ -8,6 +8,11 @@ data:
     # Store all commands used and replay on server startup
     appendonly yes
 
+    # Turn off RDB snapshots. The append-only file already persists every write, and
+    # Redis loads it in preference to an RDB file at startup. Under write load the default
+    # rules start a snapshot each minute, and the forked child takes CPU from the main thread.
+    save ""
+
     # Set working directory
     dir /data
 
