@@ -4,7 +4,7 @@ metadata:
   name: pixels
   namespace: pixels
 spec:
-  replicas: 3
+  replicas: 6
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -23,11 +23,12 @@ spec:
         prometheus.io/port: '9000'
     spec:
       enableServiceLinks: false
-      # Keeps one struggling node from affecting every replica
+      # Keeps one struggling node from affecting every replica. DoNotSchedule makes the scheduler
+      # keep the spread, instead of putting several replicas on one node when that node has more room.
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
-          whenUnsatisfiable: ScheduleAnyway
+          whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels:
               app: pixels
