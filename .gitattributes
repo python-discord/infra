@@ -10,3 +10,4 @@ ssh-secrets.yaml filter=git-crypt diff=git-crypt
 guix/resources/age-key filter=git-crypt diff=git-crypt
 *-secret.md filter=git-crypt diff=git-crypt
 *-secrets.md filter=git-crypt diff=git-crypt
+kubernetes/namespaces/nginx-gateway/mtls/*.key filter=git-crypt diff=git-crypt

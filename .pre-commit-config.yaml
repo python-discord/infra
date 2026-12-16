@@ -1,4 +1,4 @@
-exclude: (secrets?\.(ya?ml|md))|(ghcr-pull-secrets\.yaml)$
+exclude: (secrets?\.(ya?ml|md))|(ghcr-pull-secrets\.yaml)|(\.key)$
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.5.0
