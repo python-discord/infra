@@ -5,6 +5,10 @@ metadata:
   namespace: nginx-gateway
 spec:
   secretName: pydis.wtf-tls
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
   dnsNames:
     - pydis.wtf
     - "*.pydis.wtf"

@@ -16,8 +16,9 @@ spec:
   commonName: nginx-gateway
   secretName: nginx-gateway-ca
   privateKey:
-    algorithm: RSA
-    size: 2048
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
   issuerRef:
     name: selfsigned-issuer
     kind: Issuer
