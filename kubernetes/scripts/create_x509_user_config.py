@@ -53,7 +53,7 @@ def run_and_return_output(command: str, cwd: str | None = None) -> str:
 
 def create_cert_signing_request(tmpdir: str) -> str:
     """Create and return a CertificateSigningRequest."""
-    run_and_return_output("openssl genrsa -out priv.key 2048", tmpdir)
+    run_and_return_output("openssl ecparam -name secp384r1 -genkey -noout -out priv.key", tmpdir)
     cert_req = run_and_return_output(
         f"openssl req -new -key priv.key -subj /C=GB/ST=GB/O=pydis/CN={user}",
         tmpdir,

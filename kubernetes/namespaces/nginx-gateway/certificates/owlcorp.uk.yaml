@@ -5,6 +5,10 @@ metadata:
   namespace: nginx-gateway
 spec:
   secretName: owlcorp.uk-tls
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
   dnsNames:
     - owlcorp.uk
     - "*.owlcorp.uk"

@@ -5,9 +5,12 @@ metadata:
   namespace: nginx-gateway
 spec:
   secretName: server-tls
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
   usages:
   - digital signature
-  - key encipherment
   dnsNames:
   - ngf-nginx-gateway-fabric.nginx-gateway.svc
   issuerRef:
@@ -20,9 +23,12 @@ metadata:
   namespace: nginx-gateway
 spec:
   secretName: agent-tls
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
   usages:
-  - "digital signature"
-  - "key encipherment"
+  - digital signature
   dnsNames:
   - "*.cluster.local"
   issuerRef:
