@@ -4,7 +4,7 @@ metadata:
   name: hafnium-config-env
   namespace: tooling
 data:
-  HAFNIUM_KEYCLOAK_URL: "https://id.pydis.wtf"
+  HAFNIUM_KEYCLOAK_URL: "http://keycloak.tooling.svc.cluster.local:8080"
   HAFNIUM_KEYCLOAK_REALM: "pydis"
   HAFNIUM_KEYCLOAK_USERNAME: "kingarthur"
   HAFNIUM_DISCORD_GUILDID: "267624335836053506"
