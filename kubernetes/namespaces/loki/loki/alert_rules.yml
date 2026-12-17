@@ -18,6 +18,17 @@ data:
           - alert: NGFHighRequestLatency
             expr: |
               (
+                quantile_over_time(0.99,
+                  {namespace="nginx-gateway", app_container="/nginx"}
+                  | json
+                  | __error__ = ""
+                  | content_type !~ "^text/event-stream"
+                  | host !~ "(?:grafana|metabase).pydis.wtf"
+                  | unwrap request_time [10m]
+                ) by (host) > 3
+              )
+              and
+              (
                 sum by (host) (
                   rate(
                     {namespace="nginx-gateway", app_container="/nginx"}
@@ -28,16 +39,6 @@ data:
                     [5m]
                   )
                 ) > 0.033
-              )
-              and
-              (
-                quantile_over_time(0.99,
-                  {namespace="nginx-gateway", app_container="/nginx"}
-                  | json
-                  | __error__ = ""
-                  | content_type !~ "^text/event-stream"
-                  | unwrap request_time [10m]
-                ) by (host) > 3
               )
             for: 5m
             labels:
@@ -53,6 +54,18 @@ data:
           - alert: NGFHighUpstreamTTFB
             expr: |
               (
+                quantile_over_time(0.99,
+                  {namespace="nginx-gateway", app_container="/nginx"}
+                  | json
+                  | __error__ = ""
+                  | content_type !~ "^text/event-stream"
+                  | host !~ "(?:grafana|metabase).pydis.wtf"
+                  | upstream_header_time =~ "[0-9.]+"
+                  | unwrap upstream_header_time [5m]
+                ) by (host) > 2
+              )
+              and
+              (
                 sum by (host) (
                   rate(
                     {namespace="nginx-gateway", app_container="/nginx"}
@@ -63,17 +76,6 @@ data:
                     [5m]
                   )
                 ) > 0.033
-              )
-              and
-              (
-                quantile_over_time(0.99,
-                  {namespace="nginx-gateway", app_container="/nginx"}
-                  | json
-                  | __error__ = ""
-                  | content_type !~ "^text/event-stream"
-                  | upstream_header_time =~ "[0-9.]+"
-                  | unwrap upstream_header_time [5m]
-                ) by (host) > 2
               )
             for: 2m
             labels:
@@ -89,6 +91,17 @@ data:
           - alert: NGFHighUpstreamConnectTime
             expr: |
               (
+                quantile_over_time(0.99,
+                  {namespace="nginx-gateway", app_container="/nginx"}
+                  | json
+                  | __error__ = ""
+                  | content_type !~ "^text/event-stream"
+                  | upstream_connect_time =~ "[0-9.]+"
+                  | unwrap upstream_connect_time [5m]
+                ) by (host) > 0.5
+              )
+              and
+              (
                 sum by (host) (
                   rate(
                     {namespace="nginx-gateway", app_container="/nginx"}
@@ -98,17 +111,6 @@ data:
                     [5m]
                   )
                 ) > 0.033
-              )
-              and
-              (
-                quantile_over_time(0.99,
-                  {namespace="nginx-gateway", app_container="/nginx"}
-                  | json
-                  | __error__ = ""
-                  | content_type !~ "^text/event-stream"
-                  | upstream_connect_time =~ "[0-9.]+"
-                  | unwrap upstream_connect_time [5m]
-                ) by (host) > 0.5
               )
             for: 2m
             labels:
@@ -124,6 +126,17 @@ data:
           - alert: NGFUpstreamQueueSaturated
             expr: |
               (
+                quantile_over_time(0.99,
+                  {namespace="nginx-gateway", app_container="/nginx"}
+                  | json
+                  | __error__ = ""
+                  | content_type !~ "^text/event-stream"
+                  | upstream_queue_time =~ "[0-9.]+"
+                  | unwrap upstream_queue_time [5m]
+                ) by (host) > 0.25
+              )
+              and
+              (
                 sum by (host) (
                   rate(
                     {namespace="nginx-gateway", app_container="/nginx"}
@@ -133,17 +146,6 @@ data:
                     [5m]
                   )
                 ) > 0.033
-              )
-              and
-              (
-                quantile_over_time(0.99,
-                  {namespace="nginx-gateway", app_container="/nginx"}
-                  | json
-                  | __error__ = ""
-                  | content_type !~ "^text/event-stream"
-                  | upstream_queue_time =~ "[0-9.]+"
-                  | unwrap upstream_queue_time [5m]
-                ) by (host) > 0.25
               )
             for: 2m
             labels:
@@ -160,18 +162,6 @@ data:
           - alert: NGFHotUpstreamPod
             expr: |
               (
-                sum by (host) (
-                  rate(
-                    {namespace="nginx-gateway", app_container="/nginx"}
-                    | json
-                    | __error__ = ""
-                    | content_type !~ "^text/event-stream"
-                    [5m]
-                  )
-                ) > 0.033
-              )
-              and
-              (
                 (
                   quantile_over_time(0.99,
                     {namespace="nginx-gateway", app_container="/nginx"}
@@ -182,7 +172,7 @@ data:
                     | unwrap upstream_response_time [5m]
                   ) by (host, upstream_addr)
                 )
-                /
+                / on (host) group_left()
                 (
                   quantile_over_time(0.99,
                     {namespace="nginx-gateway", app_container="/nginx"}
@@ -193,6 +183,18 @@ data:
                     | unwrap upstream_response_time [5m]
                   ) by (host) > 0
                 ) > 3
+              )
+              and on (host)
+              (
+                sum by (host) (
+                  rate(
+                    {namespace="nginx-gateway", app_container="/nginx"}
+                    | json
+                    | __error__ = ""
+                    | content_type !~ "^text/event-stream"
+                    [5m]
+                  )
+                ) > 0.033
               )
             for: 3m
             labels:
@@ -232,7 +234,7 @@ data:
                     {namespace="nginx-gateway", app_container="/nginx"}
                     | json
                     | __error__ = ""
-                    upstream_addr!="unix:/var/run/nginx/nginx-503-server.sock"
+                    | upstream_addr!="unix:/var/run/nginx/nginx-503-server.sock"
                     [5m]
                   )
                 )
@@ -249,18 +251,6 @@ data:
 
           - alert: NGFHigh4xxRate
             expr: |
-              # Traffic gate: at least 10 req/5m on this host
-              (
-                sum by (host) (
-                  rate(
-                    {namespace="nginx-gateway", app_container="/nginx"}
-                    | json
-                    | __error__ = ""
-                    [5m]
-                  )
-                ) > 0.033
-              )
-              and
               # A single 4xx status code accounts for >25% of all requests on that host
               (
                 (
@@ -273,7 +263,7 @@ data:
                       [5m]
                     )
                   )
-                  /
+                  / on (host) group_left
                   sum by (host) (
                     rate(
                       {namespace="nginx-gateway", app_container="/nginx"}
@@ -283,6 +273,18 @@ data:
                     )
                   )
                 ) * 100 > 25
+              )
+              and on (host)
+              # Traffic gate: at least 10 req/5m on this host
+              (
+                sum by (host) (
+                  rate(
+                    {namespace="nginx-gateway", app_container="/nginx"}
+                    | json
+                    | __error__ = ""
+                    [5m]
+                  )
+                ) > 0.033
               )
             for: 5m
             labels:
@@ -324,17 +326,6 @@ data:
           - alert: NGFUpstreamErrorsMasked
             expr: |
               (
-                sum by (host) (
-                  rate(
-                    {namespace="nginx-gateway", app_container="/nginx"}
-                    | json
-                    | __error__ = ""
-                    [5m]
-                  )
-                ) > 0.033
-              )
-              and
-              (
                 sum by (host, upstream_addr) (
                   rate(
                     {namespace="nginx-gateway", app_container="/nginx"}
@@ -346,6 +337,17 @@ data:
                     [5m]
                   )
                 ) > 0.5
+              )
+              and on (host)
+              (
+                sum by (host) (
+                  rate(
+                    {namespace="nginx-gateway", app_container="/nginx"}
+                    | json
+                    | __error__ = ""
+                    [5m]
+                  )
+                ) > 0.033
               )
             for: 2m
             labels:
@@ -368,17 +370,6 @@ data:
           - alert: NGFHighDroppedConnectionRate
             expr: |
               (
-                sum by (host) (
-                  rate(
-                    {namespace="nginx-gateway", app_container="/nginx"}
-                    | json
-                    | __error__ = ""
-                    [5m]
-                  )
-                ) > 0.066
-              )
-              and
-              (
                 (
                   sum by (host) (
                     rate(
@@ -400,6 +391,17 @@ data:
                   )
                 ) * 100 > 5
               )
+              and
+              (
+                sum by (host) (
+                  rate(
+                    {namespace="nginx-gateway", app_container="/nginx"}
+                    | json
+                    | __error__ = ""
+                    [5m]
+                  )
+                ) > 0.066
+              )
             for: 5m
             labels:
               severity: major
@@ -420,9 +422,10 @@ data:
                     {namespace="nginx-gateway", app_container="/nginx"}
                     | json
                     | __error__ = ""
+                    | limit_req_status = "REJECTED"
                     [5m]
                   )
-                ) > 0.033
+                ) > 10
               )
               and
               (
@@ -431,10 +434,9 @@ data:
                     {namespace="nginx-gateway", app_container="/nginx"}
                     | json
                     | __error__ = ""
-                    | limit_req_status = "REJECTED"
                     [5m]
                   )
-                ) > 10
+                ) > 0.033
               )
             for: 2m
             labels:
@@ -450,6 +452,15 @@ data:
           - alert: NGFLargeRequestBodySpike
             expr: |
               (
+                avg_over_time(
+                  {namespace="nginx-gateway", app_container="/nginx"}
+                  | json
+                  | __error__ = ""
+                  | unwrap request_length [5m]
+                ) by (host) > 512000
+              )
+              and
+              (
                 sum by (host) (
                   rate(
                     {namespace="nginx-gateway", app_container="/nginx"}
@@ -458,15 +469,6 @@ data:
                     [5m]
                   )
                 ) > 0.033
-              )
-              and
-              (
-                avg_over_time(
-                  {namespace="nginx-gateway", app_container="/nginx"}
-                  | json
-                  | __error__ = ""
-                  | unwrap request_length [5m]
-                ) by (host) > 512000
               )
             for: 2m
             labels:
