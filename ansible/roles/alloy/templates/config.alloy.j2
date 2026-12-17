@@ -4,10 +4,6 @@ logging {
   level = "info"
 }
 
-livedebugging {
-  enabled = true
-}
-
 loki.source.journal "system_journal" {
   format_as_json = true
   forward_to = [loki.process.journal_labels.receiver]

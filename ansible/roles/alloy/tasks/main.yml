@@ -1,6 +1,6 @@
 ---
 
-- name: Add Grafana apt repository (Rocky)
+- name: Add Grafana yum repository (Rocky)
   yum_repository:
     name: grafana
     description: Grafana Repository
@@ -80,31 +80,6 @@
     groups: "{{ alloy_extra_groups }}"
     append: true
   when: alloy_extra_groups | length > 0
-  tags:
-    - role::alloy
-  notify:
-    - Restart the alloy service
-
-# We need to add cap_dac_read_search=+ep to the Alloy binary.
-
-- name: Get Alloy binary path
-  command: "which alloy"
-  register: alloy_binary_path
-  changed_when: false
-  tags:
-    - role::alloy
-
-- name: Get the current capabilities of the Alloy binary
-  command: "getcap {{ alloy_binary_path.stdout }}"
-  register: alloy_getcap_output
-  changed_when: false
-  tags:
-    - role::alloy
-
-- name: Set capabilities on the Alloy binary
-  command: "setcap cap_dac_read_search=ep {{ alloy_binary_path.stdout }}"
-  changed_when: true
-  when: "'cap_dac_read_search=ep' not in alloy_getcap_output.stdout"
   tags:
     - role::alloy
   notify:
