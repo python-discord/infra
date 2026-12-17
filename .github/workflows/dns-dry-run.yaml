@@ -14,15 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.2
+      - uses: ./.github/actions/setup-uv
         with:
-          enable-cache: true
-          cache-dependency-glob: "uv.lock"
-          activate-environment: true
-
-      - name: Install dependencies
-        run: uv sync --frozen --only-group dns
+          sync-args: --only-group dns
 
       - uses: solvaholic/octodns-sync@main
         id: generate-plan

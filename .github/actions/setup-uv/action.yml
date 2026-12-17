@@ -1,0 +1,22 @@
+name: Setup uv
+description: Install uv with caching and sync Python dependencies
+
+inputs:
+  sync-args:
+    description: Extra arguments passed to `uv sync --frozen`
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Install uv
+      uses: astral-sh/setup-uv@v10.4.2
+      with:
+        enable-cache: true
+        cache-dependency-glob: "uv.lock"
+        activate-environment: true
+
+    - name: Install dependencies
+      shell: bash
+      run: uv sync --frozen ${{ inputs.sync-args }}
