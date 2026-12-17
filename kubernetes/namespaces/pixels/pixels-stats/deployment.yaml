@@ -18,6 +18,13 @@ spec:
         prometheus.io/port: '9000'
     spec:
       enableServiceLinks: false
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: pixels
       containers:
         - name: pixels-stats
           image: ghcr.io/python-discord/pixels:latest
@@ -35,7 +42,7 @@ spec:
           resources:
             requests:
               cpu: 25m
-              memory: 200Mi
+              memory: 256Mi
             limits:
               memory: 512Mi
           startupProbe:

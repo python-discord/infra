@@ -26,6 +26,13 @@ spec:
         prometheus.io/port: '9000'
     spec:
       enableServiceLinks: false
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: pixels-engine
       initContainers:
         - name: setup-topics
           image: ghcr.io/python-discord/pixels:latest
@@ -59,7 +66,7 @@ spec:
           resources:
             requests:
               cpu: 25m
-              memory: 200Mi
+              memory: 384Mi
             limits:
               memory: 1Gi
           readinessProbe:

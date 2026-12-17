@@ -23,10 +23,10 @@ spec:
           resources:
             requests:
               cpu: 600m
-              memory: 500Mi
+              memory: 650Mi
             limits:
               cpu: 800m
-              memory: 800Mi
+              memory: 1Gi
           envFrom:
             - secretRef:
                 name: king-arthur-env
