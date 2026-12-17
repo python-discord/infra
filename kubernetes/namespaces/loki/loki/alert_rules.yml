@@ -18,27 +18,57 @@ data:
           - alert: NGFHighRequestLatency
             expr: |
               (
-                quantile_over_time(0.99,
-                  {namespace="nginx-gateway", app_container="/nginx"}
-                  | json
-                  | __error__ = ""
-                  | content_type !~ "^text/event-stream"
-                  | host !~ "(?:grafana|metabase).pydis.wtf"
-                  | unwrap request_time [10m]
-                ) by (host) > 3
-              )
-              and
-              (
-                sum by (host) (
-                  rate(
+                (
+                  quantile_over_time(0.99,
                     {namespace="nginx-gateway", app_container="/nginx"}
                     | json
                     | __error__ = ""
                     | content_type !~ "^text/event-stream"
                     | host !~ "(?:grafana|metabase).pydis.wtf"
-                    [5m]
-                  )
-                ) > 0.033
+                    | uri !~ "^/api/github/artifact/"
+                    | unwrap request_time [10m]
+                  ) by (host) > 3
+                )
+                and
+                (
+                  sum by (host) (
+                    rate(
+                      {namespace="nginx-gateway", app_container="/nginx"}
+                      | json
+                      | __error__ = ""
+                      | content_type !~ "^text/event-stream"
+                      | host !~ "(?:grafana|metabase).pydis.wtf"
+                      | uri !~ "^/api/github/artifact/"
+                      [5m]
+                    )
+                  ) > 0.033
+                )
+              )
+              or
+              (
+                (
+                  quantile_over_time(0.99,
+                    {namespace="nginx-gateway", app_container="/nginx"}
+                    | json
+                    | __error__ = ""
+                    | content_type !~ "^text/event-stream"
+                    | uri =~ "^/api/github/artifact/"
+                    | unwrap request_time [10m]
+                  ) by (host) > 6
+                )
+                and
+                (
+                  sum by (host) (
+                    rate(
+                      {namespace="nginx-gateway", app_container="/nginx"}
+                      | json
+                      | __error__ = ""
+                      | content_type !~ "^text/event-stream"
+                      | uri =~ "^/api/github/artifact/"
+                      [5m]
+                    )
+                  ) > 0.033
+                )
               )
             for: 5m
             labels:
@@ -49,33 +79,64 @@ data:
               summary: "High P99 latency on {{ $labels.host }}"
               description: >
                 P99 request latency is {{ $value | humanizeDuration }} on {{ $labels.host }}.
-                Threshold is 3s. (Alert suppressed on hosts with fewer than 10 req/5m.)
+                Threshold is 3s (6s for /api/github/artifact/). (Alert suppressed on hosts with fewer than 10 req/5m.)
 
           - alert: NGFHighUpstreamTTFB
             expr: |
               (
-                quantile_over_time(0.99,
-                  {namespace="nginx-gateway", app_container="/nginx"}
-                  | json
-                  | __error__ = ""
-                  | content_type !~ "^text/event-stream"
-                  | host !~ "(?:grafana|metabase).pydis.wtf"
-                  | upstream_header_time =~ "[0-9.]+"
-                  | unwrap upstream_header_time [5m]
-                ) by (host) > 2
-              )
-              and
-              (
-                sum by (host) (
-                  rate(
+                (
+                  quantile_over_time(0.99,
                     {namespace="nginx-gateway", app_container="/nginx"}
                     | json
                     | __error__ = ""
                     | content_type !~ "^text/event-stream"
                     | host !~ "(?:grafana|metabase).pydis.wtf"
-                    [5m]
-                  )
-                ) > 0.033
+                    | uri !~ "^/api/github/artifact/"
+                    | upstream_header_time =~ "[0-9.]+"
+                    | unwrap upstream_header_time [5m]
+                  ) by (host) > 2
+                )
+                and
+                (
+                  sum by (host) (
+                    rate(
+                      {namespace="nginx-gateway", app_container="/nginx"}
+                      | json
+                      | __error__ = ""
+                      | content_type !~ "^text/event-stream"
+                      | host !~ "(?:grafana|metabase).pydis.wtf"
+                      | uri !~ "^/api/github/artifact/"
+                      [5m]
+                    )
+                  ) > 0.033
+                )
+              )
+              or
+              (
+                (
+                  quantile_over_time(0.99,
+                    {namespace="nginx-gateway", app_container="/nginx"}
+                    | json
+                    | __error__ = ""
+                    | content_type !~ "^text/event-stream"
+                    | uri =~ "^/api/github/artifact/"
+                    | upstream_header_time =~ "[0-9.]+"
+                    | unwrap upstream_header_time [5m]
+                  ) by (host) > 5
+                )
+                and
+                (
+                  sum by (host) (
+                    rate(
+                      {namespace="nginx-gateway", app_container="/nginx"}
+                      | json
+                      | __error__ = ""
+                      | content_type !~ "^text/event-stream"
+                      | uri =~ "^/api/github/artifact/"
+                      [5m]
+                    )
+                  ) > 0.033
+                )
               )
             for: 2m
             labels:
