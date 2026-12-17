@@ -125,7 +125,7 @@
 
 - name: Grant specified grants to particular roles
   community.postgresql.postgresql_privs:
-    database: "{{ grant.database }}"
+    login_db: "{{ grant.database }}"
     state: "{{ grant.state }}"
     privs: "{{ grant.privs }}"
     objs: "{{ grant.objs | default(omit) }}"

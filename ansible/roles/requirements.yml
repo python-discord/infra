@@ -1,13 +1,13 @@
 ---
 collections:
   - name: ansible.posix
-    version: 2.0.0
+    version: 2.2.2
   - name: community.crypto
-    version: 2.26.1
+    version: 3.7.0
   - name: community.general
-    version: 10.6.0
+    version: 14.1.0
   - name: community.postgresql
-    version: 3.14.0
+    version: 5.1.5
 
 roles:
   - name: dmarc_metrics_exporter

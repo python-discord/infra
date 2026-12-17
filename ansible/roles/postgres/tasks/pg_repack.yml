@@ -12,7 +12,7 @@
   become: true
   become_user: "{{ postgres_user }}"
   community.postgresql.postgresql_ext:
-    db: "{{ item.name }}"
+    login_db: "{{ item.name }}"
     name: pg_repack
     state: present
   loop: "{{ postgres_databases }}"
