@@ -118,10 +118,12 @@ sidecar:
 singleBinary:
   # Both replicas must be healthy to accept writes, clients retry during restarts
   replicas: 2
-  # Reserves what each replica typically uses, including its in-memory /var/loki
+  # Reserves what each replica typically uses
   resources:
     requests:
       memory: 1Gi
+    limits:
+      memory: 2Gi
   # Inject Linode Object Storage credentials from secret
   extraEnvFrom:
     - secretRef:
@@ -135,15 +137,16 @@ singleBinary:
   # Enable environment variable expansion in the Loki config (required for ${VAR} credential references)
     - "--config.expand-env=true"
 
-  # Add a tmpfs in /var/loki for temporary data storage
+  # Disk-backed scratch space in /var/loki for WAL and compactor work;
+  # avoids pinning non-evictable tmpfs in node RAM.
   extraVolumes:
-    - name: var-loki-tmpfs
+    - name: var-loki
       emptyDir:
-        medium: Memory
+        sizeLimit: 10Gi
     - name: rules
       emptyDir: {}
   extraVolumeMounts:
-    - name: var-loki-tmpfs
+    - name: var-loki
       mountPath: /var/loki
     - name: rules
       mountPath: /rules
