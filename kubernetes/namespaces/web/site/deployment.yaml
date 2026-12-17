@@ -13,6 +13,13 @@ spec:
       labels:
         app: site
     spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: site
       initContainers:
         - name: migrations
           image: ghcr.io/python-discord/site:latest
