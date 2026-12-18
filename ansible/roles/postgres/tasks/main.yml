@@ -140,3 +140,14 @@
   become_user: "{{ postgres_user }}"
   tags:
     - role::postgres
+
+- name: Apply site database extras
+  become: true
+  become_user: "{{ postgres_user }}"
+  community.postgresql.postgresql_query:
+    login_db: site
+    query: "{{ lookup('file', 'site_extras.sql') }}"
+  no_log: true
+  tags:
+    - role::postgres
+    - role::postgres-site-extras
