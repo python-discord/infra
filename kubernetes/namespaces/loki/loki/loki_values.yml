@@ -118,6 +118,17 @@ sidecar:
 singleBinary:
   # Both replicas must be healthy to accept writes, clients retry during restarts
   replicas: 2
+  # Count both replicas as memory-heavy pods so the scheduler spreads them with the other heavy pods.
+  # The chart already keeps the two replicas on separate nodes with a hard anti-affinity rule.
+  podLabels:
+    pydis.wtf/memory-class: heavy
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          pydis.wtf/memory-class: heavy
   # Reserves what each replica typically uses
   resources:
     requests:
@@ -159,8 +170,10 @@ singleBinary:
 # Reduce the memory on the memcached caches (chunks defaults to 8GB)
 chunksCache:
   allocatedMemory: 256
+# The results cache holds about 15 MiB in practice, so 40 MiB leaves room to grow.
+# The chart sets the memory request and limit to 1.2 times this value.
 resultsCache:
-  allocatedMemory: 128
+  allocatedMemory: 40
 
 # Scale the scalable replicas to 0 since we deploy single binary
 read:

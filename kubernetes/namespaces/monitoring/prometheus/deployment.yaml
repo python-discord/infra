@@ -13,10 +13,19 @@ spec:
     metadata:
       labels:
         app: prometheus
+        pydis.wtf/memory-class: heavy
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: prometheus
     spec:
+      topologySpreadConstraints:
+        # Spread memory-heavy pods across nodes so one node does not run out of memory
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              pydis.wtf/memory-class: heavy
       serviceAccountName: prometheus
       containers:
       - image: prom/prometheus:latest

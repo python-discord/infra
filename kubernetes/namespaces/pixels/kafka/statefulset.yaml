@@ -13,7 +13,16 @@ spec:
     metadata:
       labels:
         app: kafka
+        pydis.wtf/memory-class: heavy
     spec:
+      topologySpreadConstraints:
+        # Spread memory-heavy pods across nodes so one node does not run out of memory
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              pydis.wtf/memory-class: heavy
       # Otherwise the Service named "kafka" injects KAFKA_* variables, which the image reads as settings
       enableServiceLinks: false
       containers:
@@ -59,7 +68,7 @@ spec:
           resources:
             requests:
               cpu: 100m
-              memory: 768Mi
+              memory: 900Mi
             limits:
               memory: 1280Mi
           startupProbe:

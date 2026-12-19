@@ -1,0 +1,12 @@
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: default
+spec:
+  statefulSet:
+    pod:
+      tailscaleContainer:
+        # Each proxy uses 65 to 120 MiB. Set no limit, because a limit would break the tunnel when it kills the pod.
+        resources:
+          requests:
+            memory: 128Mi

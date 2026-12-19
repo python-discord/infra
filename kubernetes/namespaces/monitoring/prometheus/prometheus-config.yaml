@@ -55,6 +55,15 @@ data:
         action: replace
         target_label: job
 
+      # Drop histogram buckets that no dashboard or alert rule uses.
+      # Linode manages the control plane, so these buckets cannot guide any tuning.
+      # Keep apiserver_request_duration_seconds, etcd_request_duration_seconds and workqueue_*:
+      # Grafana dashboards query them.
+      metric_relabel_configs:
+      - source_labels: [__name__]
+        action: drop
+        regex: 'apiserver_(watch_events_dispatch_duration_seconds|request_sli_duration_seconds|storage_list_duration_seconds|watch_list_duration_seconds|watch_cache_read_wait_seconds|watch_cache_initialization_duration_seconds|response_sizes|request_body_size_bytes|watch_events_sizes|admission_controller_admission_duration_seconds|flowcontrol_request_execution_seconds|flowcontrol_priority_level_request_utilization)_bucket|informer_processing_latency_seconds_bucket|kubernetes_feature_enabled'
+
     # Scrape config for node (i.e. kubelet) /metrics (e.g. 'kubelet_'). Explore
     # metrics from a node by scraping kubelet (127.0.0.1:10250/metrics).
     - job_name: 'kubelet'
@@ -75,6 +84,10 @@ data:
         target_label: kubernetes_namespace
 
       metric_relabel_configs:
+      # Drop histogram buckets that no dashboard or alert rule uses.
+      - source_labels: [__name__]
+        action: drop
+        regex: 'storage_operation_duration_seconds_bucket|kubelet_runtime_operations_duration_seconds_bucket|kubelet_http_requests_duration_seconds_bucket|csi_operations_seconds_bucket|volume_operation_total_seconds_bucket|kubelet_image_pull_duration_seconds_bucket|kubelet_pod_worker_duration_seconds_bucket|rest_client_(request_duration_seconds|rate_limiter_duration_seconds|response_size_bytes|request_size_bytes)_bucket|kubernetes_feature_enabled'
       - source_labels:
           - namespace
         action: replace
@@ -99,6 +112,11 @@ data:
       - action: labelmap
         regex: __meta_kubernetes_node_label_(.+)
       metric_relabel_configs:
+      # Drop per-container metrics that no dashboard or alert rule uses.
+      # This keeps CPU, working set, RSS, cache, network bytes, filesystem and OOM series.
+      - source_labels: [__name__]
+        action: drop
+        regex: 'container_memory_failures_total|container_network_(receive|transmit)_(packets_total|packets_dropped_total|errors_total)|container_(blkio_device_usage_total|sockets|processes|threads|threads_max|file_descriptors|health_state|creation_time_seconds|ulimits_soft)|container_memory_(max_usage_bytes|mapped_file|kernel_usage|file_writeback_bytes|file_dirty_bytes|failcnt|events_high_total|events_max_total|workingset_refault_anon_total|workingset_refault_file_total|pgsteal_total|pgscan_total|total_inactive_file_bytes|total_active_file_bytes|swap)|container_spec_(memory_swap_limit_bytes|memory_reservation_limit_bytes|cpu_shares|cpu_period)|container_pressure_(cpu|io)_(stalled|waiting)_seconds_total'
       - source_labels:
           - namespace
         action: replace
@@ -177,6 +195,14 @@ data:
         action: replace
         target_label: kubernetes_namespace
       metric_relabel_configs:
+      # Drop series that no dashboard or alert rule uses.
+      # Each old ReplicaSet adds eight kube_replicaset_* series, and most ReplicaSets have zero replicas.
+      - source_labels: [job, __name__]
+        action: drop
+        regex: 'kube-state-metrics;(kube_replicaset_(status_observed_generation|status_fully_labeled_replicas|metadata_generation|created)|kube_secret_.+|kube_pod_tolerations|kube_pod_status_qos_class|kube_pod_status_scheduled)'
+      - source_labels: [job, __name__]
+        action: drop
+        regex: '(alertmanager;alertmanager_(notification_latency_seconds|http_request_duration_seconds)_bucket|site;django_.+_created)'
       - source_labels:
           - namespace
         action: replace
@@ -258,6 +284,11 @@ data:
         action: keep
         regex: '^\d+$'
       metric_relabel_configs:
+      # Drop series that no dashboard or alert rule uses.
+      # The prometheus_client library adds a *_created series next to every counter.
+      - source_labels: [__name__]
+        action: drop
+        regex: '.+_created|controller_runtime_reconcile_time_seconds_bucket|loki_(boltdb_shipper_retention_marker_table_processed_duration_seconds_bucket|request_message_bytes_bucket|response_message_bytes_bucket|logql_querystats_(bytes_processed_per_seconds|chunk_download_latency_seconds)_bucket|memcache_request_duration_seconds_bucket|kv_request_duration_seconds_bucket|frontend_query_range_duration_seconds_bucket|cache_value_size_bytes_bucket|ingester_client_request_duration_seconds_bucket|index_request_duration_seconds_bucket)'
       - source_labels:
           - namespace
         action: replace
@@ -295,6 +326,11 @@ data:
         action: keepequal
         target_label: __meta_kubernetes_pod_container_port_name
       metric_relabel_configs:
+      # Drop series that no dashboard or alert rule uses.
+      # The prometheus_client library adds a *_created series next to every counter.
+      - source_labels: [__name__]
+        action: drop
+        regex: '.+_created|controller_runtime_reconcile_time_seconds_bucket|loki_(boltdb_shipper_retention_marker_table_processed_duration_seconds_bucket|request_message_bytes_bucket|response_message_bytes_bucket|logql_querystats_(bytes_processed_per_seconds|chunk_download_latency_seconds)_bucket|memcache_request_duration_seconds_bucket|kv_request_duration_seconds_bucket|frontend_query_range_duration_seconds_bucket|cache_value_size_bytes_bucket|ingester_client_request_duration_seconds_bucket|index_request_duration_seconds_bucket)'
       - source_labels:
           - namespace
         action: replace

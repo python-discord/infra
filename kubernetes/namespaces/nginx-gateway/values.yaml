@@ -7,6 +7,11 @@ nginxGateway:
   snippets:
     enable: true
 
+  # The control plane uses about 90 MiB. Without a request, the scheduler can place it on a full node.
+  resources:
+    requests:
+      memory: 128Mi
+
 nginx:
   kind: "daemonSet"
 
@@ -21,6 +26,11 @@ nginx:
       - name: mtls-client-crt-bundle
         mountPath: /etc/ssl/nginx/mtls-ca.crt
         subPath: ca.crt
+
+    # Each NGINX pod uses 120 to 170 MiB. Set no limit, because a limit would drop live connections when it kills the pod.
+    resources:
+      requests:
+        memory: 192Mi
 
   config:
     logging:

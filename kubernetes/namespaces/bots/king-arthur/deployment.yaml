@@ -14,7 +14,16 @@ spec:
     metadata:
       labels:
         app: king-arthur
+        pydis.wtf/memory-class: heavy
     spec:
+      topologySpreadConstraints:
+        # Spread memory-heavy pods across nodes so one node does not run out of memory
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              pydis.wtf/memory-class: heavy
       serviceAccountName: king-arthur
       containers:
         - name: king-arthur
@@ -23,7 +32,7 @@ spec:
           resources:
             requests:
               cpu: 600m
-              memory: 650Mi
+              memory: 700Mi
             limits:
               cpu: 800m
               memory: 1Gi

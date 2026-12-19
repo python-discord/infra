@@ -32,7 +32,7 @@ spec:
             limits:
               # Redis does most of its work on one core, so there is little use in allowing more
               cpu: '1'
-              memory: 150Mi
+              memory: 500Mi
           ports:
             - containerPort: 6379
           envFrom:

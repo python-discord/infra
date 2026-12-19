@@ -1,0 +1,4 @@
+# Reflector uses 100 to 140 MiB.
+resources:
+  requests:
+    memory: 160Mi

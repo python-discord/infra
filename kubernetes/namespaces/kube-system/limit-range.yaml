@@ -1,0 +1,14 @@
+# Linode manages most workloads in kube-system, such as Calico, kube-proxy, CoreDNS and the CSI driver.
+# Linode can replace their manifests, so a request set on the workload does not last.
+# This LimitRange gives every container without a memory request a default request.
+# The default is a rough average: the 22 unrequested containers use about 1.1 GiB in total.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: default-memory-request
+  namespace: kube-system
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        memory: 48Mi

@@ -1,0 +1,12 @@
+# Helm values for the Tailscale operator.
+# Pass the OAuth client ID and secret with --set-string, never in this file.
+
+operatorConfig:
+  # The operator uses 50 to 75 MiB.
+  resources:
+    requests:
+      memory: 96Mi
+
+proxyConfig:
+  # Apply the ProxyClass in proxyclass.yaml to every proxy that has no ProxyClass of its own.
+  defaultProxyClass: default

@@ -15,6 +15,7 @@ spec:
       labels:
         app: pixels-snapshotter
         app.kubernetes.io/part-of: pixels
+        pydis.wtf/memory-class: heavy
       annotations:
         prometheus.io/scrape: 'true'
         prometheus.io/port: '9000'
@@ -27,6 +28,13 @@ spec:
           labelSelector:
             matchLabels:
               app.kubernetes.io/part-of: pixels
+        # Spread memory-heavy pods across nodes so one node does not run out of memory
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              pydis.wtf/memory-class: heavy
       containers:
         - name: pixels-snapshotter
           image: ghcr.io/python-discord/pixels:latest
@@ -43,7 +51,7 @@ spec:
           resources:
             requests:
               cpu: 25m
-              memory: 512Mi
+              memory: 576Mi
             limits:
               memory: 1Gi
           securityContext:

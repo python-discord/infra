@@ -14,7 +14,16 @@ spec:
     metadata:
       labels:
         app: keycloak
+        pydis.wtf/memory-class: heavy
     spec:
+      topologySpreadConstraints:
+        # Spread memory-heavy pods across nodes so one node does not run out of memory
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              pydis.wtf/memory-class: heavy
       serviceAccountName: internal-tls-issuer
       containers:
         - name: keycloak
@@ -27,7 +36,9 @@ spec:
                 name: keycloak-config-env
           resources:
             requests:
-              memory: 768Mi
+              memory: 900Mi
+            limits:
+              memory: 1280Mi
           ports:
             - name: http
               containerPort: 8080

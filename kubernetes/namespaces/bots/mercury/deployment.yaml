@@ -14,7 +14,16 @@ spec:
     metadata:
       labels:
         app: mercury
+        pydis.wtf/memory-class: heavy
     spec:
+      topologySpreadConstraints:
+        # Spread memory-heavy pods across nodes so one node does not run out of memory
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              pydis.wtf/memory-class: heavy
       securityContext:
         fsGroup: 2000
         runAsUser: 1000
@@ -25,7 +34,9 @@ spec:
           imagePullPolicy: "Always"
           resources:
             requests:
-              memory: 600Mi
+              memory: 720Mi
+            limits:
+              memory: 1Gi
           envFrom:
             - secretRef:
                 name: mercury-env

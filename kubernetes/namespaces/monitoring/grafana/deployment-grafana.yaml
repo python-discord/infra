@@ -14,7 +14,16 @@ spec:
     metadata:
       labels:
         app: grafana
+        pydis.wtf/memory-class: heavy
     spec:
+      topologySpreadConstraints:
+        # Spread memory-heavy pods across nodes so one node does not run out of memory
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              pydis.wtf/memory-class: heavy
       containers:
         - name: grafana
           image: grafana/grafana:13.3.2
@@ -24,7 +33,7 @@ spec:
           resources:
             requests:
               cpu: 200m
-              memory: 256Mi
+              memory: 448Mi
             limits:
               cpu: 300m
               memory: 1Gi

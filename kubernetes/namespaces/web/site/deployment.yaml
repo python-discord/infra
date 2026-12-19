@@ -67,7 +67,7 @@ spec:
               memory: 1000Mi
             requests:
               cpu: 250m
-              memory: 400Mi
+              memory: 200Mi
           envFrom:
             - secretRef:
                 name: site-env
