@@ -79,6 +79,12 @@ postgres_users:
     password: "{{ vault_postgres_user_passwords.alerta }}"
     roles:
 
+  - name: borg
+    password: "{{ vault_postgres_user_passwords.borg }}"
+    roles:
+      - pg_read_all_data
+    role_attr_flags: BYPASSRLS
+
 postgres_hba_rules:
   #
   # Service HBA rules

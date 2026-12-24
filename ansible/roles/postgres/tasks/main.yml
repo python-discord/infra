@@ -100,7 +100,7 @@
       {% endfor %}
 
       # Automatically configured mTLS HBA rules
-      {% for user in postgres_users if user.name != 'devops' %}
+      {% for user in postgres_users if user.name not in ['devops', 'borg'] %}
       hostssl {{ user.name }} {{ user.name }} all cert map=mtls_cn_map
       {% endfor %}
   loop: "{{ postgres_hba_rules }}"
