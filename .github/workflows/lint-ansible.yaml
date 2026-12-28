@@ -24,10 +24,11 @@ jobs:
         id: cache-ansible
         uses: actions/cache@v6
         with:
-          path: .ansible
+          path: ~/.ansible
           key: ansible-${{ runner.os }}-${{ hashFiles('pyproject.toml', 'uv.lock', 'ansible/roles/requirements.yml') }}
 
       - name: Install Ansible Galaxy dependencies
+        if: steps.cache-ansible.outputs.cache-hit != 'true'
         run: ansible-galaxy install -r ansible/roles/requirements.yml
 
       - name: Run ansible lint
