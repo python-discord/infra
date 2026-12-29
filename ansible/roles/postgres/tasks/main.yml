@@ -7,10 +7,14 @@
     - role::postgres
 
 - name: Setup PostgreSQL apt repository
-  ansible.builtin.apt_repository:
-    repo: "deb [signed-by={{ postgres_apt_key_location }}] http://apt.postgresql.org/pub/repos/apt/ {{ ansible_distribution_release }}-pgdg main"
+  ansible.builtin.deb822_repository:
+    name: pgdg
+    types: deb
+    uris: http://apt.postgresql.org/pub/repos/apt/
+    suites: "{{ ansible_facts['distribution_release'] }}-pgdg"
+    components: main
+    signed_by: "{{ postgres_apt_key_location }}"
     state: present
-    filename: "pgdg"
   tags:
     - role::postgres
 
@@ -23,6 +27,7 @@
       - postgresql-doc-{{ postgres_version }}
       - libpq-dev
     state: present
+    update_cache: true
   tags:
     - role::postgres
 

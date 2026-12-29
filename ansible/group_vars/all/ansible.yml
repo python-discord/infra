@@ -1,0 +1,2 @@
+---
+ansible_managed: "Managed by Ansible (do not edit). Role: {{ role_name }}, Template: {{ template_path | basename }}"
