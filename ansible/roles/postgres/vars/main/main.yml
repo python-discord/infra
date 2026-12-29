@@ -85,6 +85,10 @@ postgres_users:
       - pg_read_all_data
     role_attr_flags: BYPASSRLS
 
+  - name: agents
+    password: "{{ vault_postgres_user_passwords.agents }}"
+    roles:
+
 postgres_hba_rules:
   #
   # Service HBA rules
@@ -164,6 +168,12 @@ postgres_hba_rules:
   - conn_type: hostssl
     database: alerta
     user: alerta
+    address: all
+    method: scram-sha-256
+
+  - conn_type: hostssl
+    database: agents
+    user: agents
     address: all
     method: scram-sha-256
 
@@ -265,6 +275,8 @@ postgres_databases:
     owner: thallium
   - name: alerta
     owner: alerta
+  - name: agents
+    owner: agents
 
 postgres_grants:
   - objs: api_nomination,api_infraction,api_user,api_nominationentry,pg_stat_statements,pg_stat_statements_info
