@@ -1,5 +1,0 @@
----
-dependencies:
-  - nftables
-  - nginx
-  - sasl
