@@ -1,0 +1,16 @@
+apiVersion: gateway.nginx.org/v1alpha1
+kind: SnippetsPolicy
+metadata:
+  name: nginx-gateway-block-scanners
+  namespace: nginx-gateway
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: nginx
+  snippets:
+    - context: http.server
+      value: |
+        location ~* "(\.php$|/\.(git|svn|hg|env|htaccess|htpasswd|ds_store)(/|\.|$)|^/(wp-admin|wp-content|wp-includes|wp-json|administrator)(/|$)|^/(docker-compose\.ya?ml|(.*/)?appsettings\.json|web\.config)$)" {
+            return 410;
+        }

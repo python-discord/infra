@@ -312,7 +312,7 @@ data:
 
           - alert: NGFHigh4xxRate
             expr: |
-              # A single 4xx status code accounts for >25% of all requests on that host
+              # A single 4xx status code accounts for >25% of all requests on that host (excluding 410 scanner blocks)
               (
                 (
                   sum by (host, status) (
@@ -320,7 +320,7 @@ data:
                       {namespace="nginx-gateway", app_container="/nginx"}
                       | json
                       | __error__ = ""
-                      | status >= 400, status < 500
+                      | status >= 400, status < 500, status != 410
                       [5m]
                     )
                   )
@@ -330,6 +330,7 @@ data:
                       {namespace="nginx-gateway", app_container="/nginx"}
                       | json
                       | __error__ = ""
+                      | status != 410
                       [5m]
                     )
                   )
@@ -343,6 +344,7 @@ data:
                     {namespace="nginx-gateway", app_container="/nginx"}
                     | json
                     | __error__ = ""
+                    | status != 410
                     [5m]
                   )
                 ) > 0.033
@@ -368,7 +370,7 @@ data:
                   {namespace="nginx-gateway", app_container="/nginx"}
                   | json
                   | __error__ = ""
-                  | status < 500
+                  | status < 500, status != 410
                   [5m]
                 )
               ) == 0
