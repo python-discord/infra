@@ -16,6 +16,9 @@ all:
     nginx:
       hosts:
         lovelace:
+    krypton:
+      hosts:
+        lovelace:
     databases:
       hosts:
         lovelace:

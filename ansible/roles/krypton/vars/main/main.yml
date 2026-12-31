@@ -1,0 +1,6 @@
+---
+# Define these values in `vault.yml`.
+krypton_turn_secret: "{{ encrypted_krypton_turn_secret }}"
+krypton_secret_key_base: "{{ encrypted_krypton_secret_key_base }}"
+krypton_oidc_client_secret: "{{ encrypted_krypton_oidc_client_secret }}"
+krypton_ghcr_token: "{{ encrypted_krypton_ghcr_token }}"

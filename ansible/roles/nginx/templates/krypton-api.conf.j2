@@ -1,0 +1,34 @@
+# {{ ansible_managed }}
+server {
+    include snippets/pydis-https-listen.conf;
+    server_name krypton-api.owlcorp.uk;
+
+    ssl_certificate     /etc/letsencrypt/live/krypton-api.owlcorp.uk/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/krypton-api.owlcorp.uk/privkey.pem;
+
+    # A request line can hold a sign-in code. Do not record it.
+    location /api/auth/ {
+        access_log off;
+        proxy_pass http://127.0.0.1:{{ krypton_port | default(4000) }};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:{{ krypton_port | default(4000) }};
+        proxy_set_header Host $host;
+        # Krypton trusts this header only from the local host.
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location /socket/ {
+        proxy_pass http://127.0.0.1:{{ krypton_port | default(4000) }};
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        # The client sends a heartbeat at intervals of 10 seconds.
+        proxy_read_timeout 60s;
+    }
+}

@@ -1,0 +1,3 @@
+---
+# Read `roles/krypton/README.md` before you set this to `true`.
+krypton_enabled: true

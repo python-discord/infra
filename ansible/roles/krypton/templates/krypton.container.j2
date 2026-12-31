@@ -1,0 +1,23 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Krypton video call server
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image={{ krypton_image }}
+ContainerName=krypton
+# WebRTC needs the real addresses and a large UDP port range.
+Network=host
+Volume=/var/lib/krypton:/var/lib/krypton
+EnvironmentFile=/etc/krypton/krypton.env
+PodmanArgs=--authfile=/etc/krypton/auth.json --pull=newer
+NoNewPrivileges=true
+DropCapability=all
+
+[Service]
+Restart=always
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

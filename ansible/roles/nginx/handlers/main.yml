@@ -1,5 +1,14 @@
 ---
-- name: Reload the nginx service
+# Handlers run in the order of this file. A wrong configuration stops the play here.
+- name: Check the NGINX configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+  listen: Reload the nginx service
+  tags:
+    - role::nginx
+
+- name: Apply the NGINX configuration
+  listen: Reload the nginx service
   service:
     name: nginx
     state: reloaded

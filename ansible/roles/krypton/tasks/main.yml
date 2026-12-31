@@ -1,0 +1,59 @@
+---
+- name: Deploy Krypton
+  when: krypton_enabled | bool
+  tags:
+    - role::krypton
+  block:
+    - name: Create the Krypton configuration directory
+      ansible.builtin.file:
+        path: /etc/krypton
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Create the Krypton data directory
+      ansible.builtin.file:
+        path: /var/lib/krypton
+        state: directory
+        owner: "{{ krypton_uid }}"
+        group: "{{ krypton_uid }}"
+        mode: "0700"
+
+    - name: Template the Krypton environment file
+      ansible.builtin.template:
+        src: krypton.env.j2
+        dest: /etc/krypton/krypton.env
+        owner: root
+        group: root
+        mode: "0400"
+      no_log: true
+      notify:
+        - Restart krypton
+
+    - name: Template the registry credentials
+      ansible.builtin.template:
+        src: auth.json.j2
+        dest: /etc/krypton/auth.json
+        owner: root
+        group: root
+        mode: "0400"
+      no_log: true
+
+    - name: Template the Krypton quadlet
+      ansible.builtin.template:
+        src: krypton.container.j2
+        dest: /etc/containers/systemd/krypton.container
+        owner: root
+        group: root
+        mode: "0444"
+      notify:
+        - Restart krypton
+
+    # Systemd generates the unit from the quadlet, so it cannot be enabled.
+    - name: Start Krypton
+      ansible.builtin.systemd_service:
+        name: krypton.service
+        daemon_reload: true
+        state: started
+      register: krypton_start_result

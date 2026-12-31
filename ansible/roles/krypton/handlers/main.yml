@@ -1,0 +1,10 @@
+---
+# Krypton ignores a stop signal while it starts. Do not restart a service that this run started.
+- name: Restart krypton
+  when: krypton_start_result is not changed
+  ansible.builtin.systemd_service:
+    name: krypton.service
+    daemon_reload: true
+    state: restarted
+  tags:
+    - role::krypton

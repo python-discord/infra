@@ -73,6 +73,14 @@ prometheus_configuration: |
           - {{ hostvars[host]['ansible_wg0']['ipv4']['address'] }}:9797
           {%- endfor %}
 
+    {%- if krypton_enabled | default(false) | bool %}
+
+    - job_name: krypton
+      # Prometheus runs on the same host as Krypton.
+      static_configs:
+        - targets: ['localhost:9568']
+    {%- endif %}
+
     - job_name: blackbox-ssh
       metrics_path: /probe
       params:

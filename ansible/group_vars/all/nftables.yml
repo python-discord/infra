@@ -88,6 +88,12 @@ nftables_configuration: |
   {% endif %}
   {% endif %}
 
+  {% if krypton_enabled | default(false) | bool %}
+      # Krypton: STUN and TURN, and the media of the SFU
+      iifname {{ ansible_default_ipv4.interface }} tcp dport 3478 ct state new accept
+      iifname {{ ansible_default_ipv4.interface }} udp dport { 3478, 50000-50199 } ct state new accept
+  {% endif %}
+
   {% if "mail" in group_names %}
       # Inbound mail
       iifname {{ ansible_default_ipv4.interface }} tcp dport @mail_accepted ct state new accept

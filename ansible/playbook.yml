@@ -53,6 +53,11 @@
     - prometheus-blackbox-exporter
     - munin
 
+- name: Deploy Krypton
+  hosts: krypton
+  roles:
+    - krypton
+
 - name: Deploy nginx to hosts
   hosts: nginx
   roles:

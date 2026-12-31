@@ -1,0 +1,12 @@
+---
+krypton_enabled: false
+krypton_image: ghcr.io/owl-corp/krypton:latest
+# GHCR accepts any username with a token.
+krypton_ghcr_username: krypton
+krypton_public_ip: "{{ ansible_default_ipv4.address }}"
+# The user in the container image.
+krypton_uid: 10001
+krypton_port: 4000
+krypton_metrics_port: 9568
+# Only users with this role can make rooms. An empty value permits all users of the realm.
+krypton_required_role: ""

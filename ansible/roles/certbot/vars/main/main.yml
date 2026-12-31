@@ -2,9 +2,17 @@
 certbot_cloudflare_token: "{{ encrypted_cloudflare_token }}"
 certbot_email: "joe@jb3.dev"
 certbot_domains:
-  lovelace:
-    - prometheus.lovelace.box.pydis.wtf
-    - "pydis.wtf,*.pydis.wtf,cloud.native.is.fun.and.easy.pydis.wtf"
+  lovelace: >-
+    {{
+      [
+        "prometheus.lovelace.box.pydis.wtf",
+        "pydis.wtf,*.pydis.wtf,cloud.native.is.fun.and.easy.pydis.wtf",
+      ]
+      + (
+        ["krypton-api.owlcorp.uk", "krypton-turn.owlcorp.uk"]
+        if krypton_enabled | default(false) | bool else []
+      )
+    }}
 
 certbot_cert_users:
   lovelace:

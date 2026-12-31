@@ -1,0 +1,7 @@
+# {{ ansible_managed }}
+{% if nginx_sni_routing | bool %}
+listen 127.0.0.1:{{ nginx_sni_http_port }} ssl http2 proxy_protocol;
+{% else %}
+listen 443;
+listen [::]:443;
+{% endif %}

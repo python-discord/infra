@@ -9,6 +9,136 @@
   tags:
     - role::nginx
 
+# A site that Ansible does not manage can keep port 443, which the router needs.
+- name: Find unmanaged sites that listen on port 443
+  ansible.builtin.shell: >
+    grep -lE '^\s*listen\s+(\S*:)?443\b'
+    /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*.conf
+  register: nginx_https_sites
+  changed_when: false
+  failed_when: >-
+    nginx_https_sites.stdout_lines | map('basename')
+    | difference((nginx_configs | default({})).keys() | list + ['default_server.conf', 'default'])
+    | length > 0
+  when: nginx_sni_routing | bool
+  tags:
+    - role::nginx
+
+- name: Save the configuration from before the SNI router
+  ansible.builtin.shell: umask 0077 && nginx -T > /root/nginx-before-sni.conf
+  args:
+    creates: /root/nginx-before-sni.conf
+  when: nginx_sni_routing | bool
+  tags:
+    - role::nginx
+
+- name: Install the NGINX stream module
+  ansible.builtin.package:
+    name: libnginx-mod-stream
+    state: present
+  when: nginx_sni_routing | bool
+  tags:
+    - role::nginx
+
+- name: Copy the HTTPS listen snippet
+  ansible.builtin.template:
+    src: https-listen.conf.j2
+    dest: /etc/nginx/snippets/pydis-https-listen.conf
+    owner: root
+    group: root
+    mode: "0644"
+  tags:
+    - role::nginx
+  notify:
+    - Reload the nginx service
+
+- name: Trust the client address from the SNI router
+  ansible.builtin.copy:
+    content: |
+      # Ansible managed
+      set_real_ip_from 127.0.0.1;
+      real_ip_header proxy_protocol;
+    dest: /etc/nginx/conf.d/proxy-protocol.conf
+    owner: root
+    group: root
+    mode: "0644"
+  when: nginx_sni_routing | bool
+  tags:
+    - role::nginx
+  notify:
+    - Reload the nginx service
+
+- name: Create the stream configuration directory
+  ansible.builtin.file:
+    path: /etc/nginx/stream.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  tags:
+    - role::nginx
+
+# The `stream` block must be outside the `http` block.
+- name: Include the stream configuration
+  ansible.builtin.blockinfile:
+    path: /etc/nginx/nginx.conf
+    block: include /etc/nginx/stream.d/*.conf;
+  tags:
+    - role::nginx
+  notify:
+    - Reload the nginx service
+
+- name: Copy the SNI router
+  ansible.builtin.template:
+    src: sni.conf.j2
+    dest: /etc/nginx/stream.d/sni.conf
+    owner: root
+    group: root
+    mode: "0644"
+  when: nginx_sni_routing | bool
+  tags:
+    - role::nginx
+  notify:
+    - Reload the nginx service
+
+- name: Copy the Krypton API site
+  ansible.builtin.template:
+    src: krypton-api.conf.j2
+    dest: /etc/nginx/sites-available/krypton-api.owlcorp.uk.conf
+    owner: root
+    group: root
+    mode: "0644"
+  when: krypton_enabled | default(false) | bool
+  tags:
+    - role::nginx
+  notify:
+    - Reload the nginx service
+
+- name: Enable the Krypton API site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/krypton-api.owlcorp.uk.conf
+    dest: /etc/nginx/sites-enabled/krypton-api.owlcorp.uk.conf
+    state: link
+  when: krypton_enabled | default(false) | bool
+  tags:
+    - role::nginx
+  notify:
+    - Reload the nginx service
+
+- name: Remove the SNI router and the Krypton API site
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/nginx/stream.d/sni.conf
+    - /etc/nginx/conf.d/proxy-protocol.conf
+    - /etc/nginx/sites-enabled/krypton-api.owlcorp.uk.conf
+  when: not (nginx_sni_routing | bool)
+  tags:
+    - role::nginx
+  notify:
+    - Reload the nginx service
+
 - name: Copy NGINX default config
   template:
     src: default_server.conf
@@ -72,3 +202,18 @@
   when: nginx_configs is defined
   notify:
     - Reload the nginx service
+
+# A reload reports success also when NGINX cannot use the new configuration.
+- name: Apply the NGINX changes now
+  ansible.builtin.meta: flush_handlers
+  tags:
+    - role::nginx
+
+- name: Check that the sites listen behind the SNI router
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ nginx_sni_http_port }}"
+    timeout: 10
+  when: nginx_sni_routing | bool and not ansible_check_mode
+  tags:
+    - role::nginx

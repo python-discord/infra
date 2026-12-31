@@ -1,0 +1,5 @@
+---
+# Route port 443 by hostname (SNI), so that TURN over TLS can use it. See `roles/krypton`.
+nginx_sni_routing: "{{ krypton_enabled | default(false) }}"
+# NGINX serves the HTTPS sites on this loopback port behind the router.
+nginx_sni_http_port: 8443

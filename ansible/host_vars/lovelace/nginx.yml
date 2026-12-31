@@ -17,8 +17,7 @@ nginx_configs:
     }
   prometheus.lovelace.box.wtf.conf: |
     server {
-      listen      443;
-      listen      [::]:443;
+      include snippets/pydis-https-listen.conf;
       server_name prometheus.lovelace.box.pydis.wtf;
 
       ssl_certificate         /etc/letsencrypt/live/prometheus.lovelace.box.pydis.wtf/fullchain.pem;
@@ -42,8 +41,7 @@ nginx_configs:
 
   files.pydis.wtf.conf: |
     server {
-      listen      443;
-      listen      [::]:443;
+      include snippets/pydis-https-listen.conf;
       server_name files.pydis.wtf cloud.native.is.fun.and.easy.pydis.wtf;
       root        /var/www/files.pydis.wtf;
 
@@ -57,8 +55,7 @@ nginx_configs:
 
   propaganda.pydis.wtf.conf: |
     server {
-      listen      443;
-      listen      [::]:443;
+      include snippets/pydis-https-listen.conf;
       server_name propaganda.pydis.wtf;
       root        /var/www/propaganda.pydis.wtf;
 
@@ -70,8 +67,7 @@ nginx_configs:
 
   munin.pydis.wtf.conf: |
     server {
-        listen 443;
-        listen [::]:443;
+        include snippets/pydis-https-listen.conf;
         server_name munin.pydis.wtf;
 
         ssl_certificate         /etc/letsencrypt/live/pydis.wtf/fullchain.pem;
@@ -113,8 +109,7 @@ nginx_configs:
 
   owlcorp.uk.conf: |
     server {
-      listen      443;
-      listen      [::]:443;
+      include snippets/pydis-https-listen.conf;
       server_name owlcorp.uk;
       root        /var/www/owlcorp.uk;
 
@@ -128,8 +123,7 @@ nginx_configs:
 
   pydis.wtf.conf: |
     server {
-      listen      443;
-      listen      [::]:443;
+      include snippets/pydis-https-listen.conf;
       server_name pydis.wtf;
       root        /var/www/pydis.wtf;
 
@@ -145,4 +139,8 @@ nginx_configs:
         try_files $uri $uri/ =404;
       }
 
+      location = /.well-known/webfinger {
+          default_type application/json;
+          return 200 '{"subject":"$arg_resource","links":[{"rel":"http://openid.net/specs/connect/1.0/issuer","href":"https://id.pydis.wtf/realms/pydis"}]}';
+      }
     }
