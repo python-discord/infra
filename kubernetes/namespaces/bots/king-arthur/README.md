@@ -28,6 +28,7 @@ These environment variables are required to work on the relevant cog.
 | KING_ARTHUR_GRAFANA_URL               | GrafanaGitHubTeamSync | The URL to the grafana instance to manage teams                           | https://grafana.pydis.wtf |
 | KING_ARTHUR_GRAFANA_TOKEN             | GrafanaGitHubTeamSync | The grafana token used to sync teams with github                          | Required                  |
 | KING_ARTHUR_YOUTUBE_API_KEY           | Motivation            | The YouTube API key to fetch missions with                                | Required                  |
+| KING_ARTHUR_KRYPTON_TOKEN             | Calls                 | The token that permits the bot to create Krypton rooms                    |                           |
 
 ### LDAP & Directory integrations
 The environment variables are required to work with the LDAP/FreeIPA system.

@@ -26,6 +26,7 @@ Nothing changes on a host until `krypton_enabled` is `true`. The switch also con
    encrypted_krypton_secret_key_base: "<openssl rand -base64 64, on one line>"
    encrypted_krypton_oidc_client_secret: "<from the Keycloak client>"
    encrypted_krypton_ghcr_token: "<the GitHub token>"
+   encrypted_krypton_bot_token: "<openssl rand -base64 48, the same value as for King Arthur>"
    ```
 
 6. Check that TCP ports 4000, 5349, 5350, 8443 and 9568 are free: `ss -lntp`.
